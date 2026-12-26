@@ -154,6 +154,7 @@ def widgets_page(lang):
 
 
 def save(lang, name):
+    tidy()
     picture = settled()
     if max(ImageStat.Stat(picture).stddev) < 8:
         raise RuntimeError(f"{name}: the picture is blank")
@@ -222,7 +223,10 @@ def prepare(apk):
     for s in ("secure immersive_mode_confirmations confirmed", "global window_animation_scale 0", "global transition_animation_scale 0",
               "global animator_duration_scale 0", "global sysui_demo_allowed 1"):
         shell(f"settings put {s}")
-    # A tidy status bar: same time, full battery, no notification.
+
+
+def tidy():
+    """A tidy status bar: same time, full battery, no notification. Android sometimes forgets it on the way."""
     for c in ("enter", "clock -e hhmm 1000", "battery -e level 100 -e plugged false", "network -e mobile hide",
               "notifications -e visible false"):
         shell(f"am broadcast -a com.android.systemui.demo -e command {c}")
@@ -246,14 +250,15 @@ if __name__ == "__main__":
                 write(DEBUG / f"{name}.txt", shell("uiautomator dump /sdcard/ui.xml; cat /sdcard/ui.xml; logcat -d -t 400", check=False))
         else:
             failed.append(f"{scene.__name__} ({lang})")
-    # Not published, only there to look at: a phone with large cells and letters gets the narrow widgets.
-    shell("wm density 700")
-    time.sleep(8)
-    home()
-    w, h = screen().size
-    shell(f"input swipe {int(w * .85)} {h // 2} {int(w * .15)} {h // 2} 200")
-    time.sleep(1.5)
-    settled().save(DEBUG / "narrow.png")
-    shell("wm density reset")
+    # Not published, only there to look at: small widgets, on a screen with very low cells, then with very narrow ones.
+    for name, change in (("low", "density 700"), ("narrow", "size 560x2400")):
+        shell(f"wm {change}")
+        time.sleep(6)
+        home()
+        w, h = screen().size
+        shell(f"input swipe {int(w * .85)} {h // 2} {int(w * .15)} {h // 2} 200")
+        time.sleep(1.5)
+        settled().save(DEBUG / f"{name}.png")
+        shell(f"wm {change.split()[0]} reset")
     if failed:
         sys.exit("Failed: " + ", ".join(failed))

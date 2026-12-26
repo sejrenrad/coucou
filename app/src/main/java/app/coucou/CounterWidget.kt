@@ -102,16 +102,20 @@ private val SMALL = intArrayOf(R.id.small1, R.id.small2, R.id.small3)
 
 /** Draws a widget of this size, in dp. The app shows the same views, so what you see there is what you get. */
 fun face(context: Context, counter: Counter?, today: LocalDate, width: Float, height: Float): RemoteViews {
-    val views = RemoteViews(context.packageName, R.layout.widget)
+    // The margins and the shares of the height are those of the two layouts.
+    val narrow = width < 100
+    val tight = narrow || height < 70
+    val margin = if (tight) 16 else 20
+    val share = if (tight) .45f else .6f
+    val views = RemoteViews(context.packageName, if (tight) R.layout.widget_tight else R.layout.widget)
     val tint = counter?.tint ?: Tint.COWSLIP
-    val phrase = counter?.let { Words(context).phrase(it, today, narrow = width < 100) }
+    val phrase = counter?.let { Words(context).phrase(it, today, narrow) }
         ?: Phrase(context.getString(R.string.app_name), context.getString(R.string.widget_empty))
-    // The margins and the shares of the height are those of layout/widget.xml.
-    val inside = width - 20
-    val high = height - 20
+    val inside = width - margin
+    val high = height - margin
     views.setInt(R.id.back, "setColorFilter", tint.back)
-    views.write(BIG, fit(phrase.big, inside, high * .6f, 96f), tint.text)
-    views.write(SMALL, fit(phrase.small, inside, high * .4f, 18f), tint.text)
+    views.write(BIG, fit(phrase.big, inside, high * share, 96f), tint.text)
+    views.write(SMALL, fit(phrase.small, inside, high * (1 - share), 18f), tint.text)
     return views
 }
 

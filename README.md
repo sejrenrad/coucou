@@ -28,7 +28,7 @@ The time is written the way you like:
 
 | | |
 |---|---|
-| In days | 7,303 days |
+| In days | 7,304 days |
 | In full | 19 years, 11 months and 29 days |
 | Rounded | Almost 20 years |
 

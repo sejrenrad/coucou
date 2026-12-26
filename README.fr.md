@@ -26,7 +26,7 @@ La durée s'écrit comme vous préférez :
 
 | | |
 |---|---|
-| En jours | 7 303 jours |
+| En jours | 7 304 jours |
 | En détail | 19 ans, 11 mois et 29 jours |
 | Arrondi | Presque 20 ans |
 

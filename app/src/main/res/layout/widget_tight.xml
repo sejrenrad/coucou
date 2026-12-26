@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For small widgets: thinner margins, and more room for the words than for the number. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/back"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_back" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="8dp">
+
+        <TextView
+            android:id="@+id/big1"
+            style="@style/WidgetBig"
+            android:layout_weight="45"
+            android:maxLines="1"
+            android:visibility="visible" />
+
+        <TextView
+            android:id="@+id/big2"
+            style="@style/WidgetBig"
+            android:layout_weight="45"
+            android:maxLines="2"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/big3"
+            style="@style/WidgetBig"
+            android:layout_weight="45"
+            android:maxLines="3"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/small1"
+            style="@style/WidgetSmall"
+            android:layout_weight="55"
+            android:autoSizeMinTextSize="7sp"
+            android:maxLines="1"
+            android:visibility="visible" />
+
+        <TextView
+            android:id="@+id/small2"
+            style="@style/WidgetSmall"
+            android:layout_weight="55"
+            android:autoSizeMinTextSize="7sp"
+            android:maxLines="2"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/small3"
+            style="@style/WidgetSmall"
+            android:layout_weight="55"
+            android:autoSizeMinTextSize="7sp"
+            android:maxLines="3"
+            android:visibility="gone" />
+    </LinearLayout>
+</FrameLayout>
