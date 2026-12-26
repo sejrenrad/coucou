@@ -1,0 +1,117 @@
+# Runs the tests, builds the APK, takes the screenshots in the real app and on the home screen of an emulator,
+# releases the APK when the version number (version.properties) is new, and puts the website online.
+name: Build
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "build-${{ github.ref }}", cancel-in-progress: "${{ github.event_name == 'pull_request' }}" }
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17, cache: gradle }
+      - run: ./gradlew --no-daemon :app:testDebugUnitTest
+
+  build:
+    name: Build the APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs: { version: "${{ steps.version.outputs.version }}", signed: "${{ steps.key.outputs.signed }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17, cache: gradle }
+      - id: version
+        run: echo "version=$(sed -n 's/^versionName=//p' version.properties)" >> "$GITHUB_OUTPUT"
+      # Without the real key, the APK gets a temporary one: it is only for testing and is never released.
+      - name: Signing key
+        id: key
+        if: github.event_name != 'pull_request'
+        env: { KEY: "${{ secrets.SIGNING_KEY }}", PASSWORD: "${{ secrets.SIGNING_KEY_PASSWORD }}" }
+        run: |
+          if [ -z "$KEY" ] || [ -z "$PASSWORD" ]; then echo "::notice::No SIGNING_KEY and SIGNING_KEY_PASSWORD secrets: test APK only, nothing will be released."; exit 0; fi
+          mkdir -p signing
+          (umask 077; printf '%s' "$KEY" | base64 -d > signing/coucou.keystore; printf '%s' "$PASSWORD" > signing/keystore.pass)
+          echo "signed=yes" >> "$GITHUB_OUTPUT"
+      - run: ./gradlew --no-daemon :app:assembleRelease :app:assembleDebug
+      - name: Forget the key
+        if: always()
+        run: rm -rf signing
+      - run: mv app/build/outputs/apk/release/app-release.apk Coucou.apk
+      # Android refuses an update that is not signed with the same key.
+      - name: Check the signature
+        if: steps.key.outputs.signed == 'yes'
+        run: |
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs Coucou.apk \
+            | grep -q 9d1e81480f5981387b9b82f28a68edab40830deb359322f20846bc068e3d4bba || { echo "::error::This is not the usual key."; exit 1; }
+      - uses: actions/upload-artifact@v7
+        with: { name: Coucou, path: Coucou.apk, if-no-files-found: error }
+      # The screenshots need the debug version, the only one that lets demo counters in.
+      - uses: actions/upload-artifact@v7
+        with: { name: debug, path: app/build/outputs/apk/debug/app-debug.apk, if-no-files-found: error, retention-days: 1 }
+
+  pictures:
+    name: Screenshots and website
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: debug }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin python3-pil > /dev/null
+      # The emulator is far too slow without hardware acceleration.
+      - name: Allow KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      # The READMEs and the website show these pictures: they always match the current app.
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: /usr/bin/python3 tools/screenshots.py app-debug.apk
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: screenshots, path: "screenshots\nscreenshots-debug" }
+      - run: sh tools/site.sh
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: _site }
+
+  release:
+    name: Release
+    needs: [test, build, pictures]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.build.outputs.signed == 'yes'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: Coucou }
+      - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", V: "v${{ needs.build.outputs.version }}" }
+        run: |
+          if gh release view "$V" > /dev/null 2>&1; then echo "::notice::$V is already released. Raise both numbers in version.properties to release another one."; exit 0; fi
+          sha256sum Coucou.apk | tee Coucou.apk.sha256
+          gh release create "$V" Coucou.apk Coucou.apk.sha256 --target "$GITHUB_SHA" --title "Coucou ${V#v}" --generate-notes \
+            --notes "Download **Coucou.apk** on your phone (Android 8 or later) and open it. It installs over an earlier version and keeps your counters and widgets."
+
+  website:
+    name: Website
+    needs: [test, pictures, release]
+    # Also goes online when there was nothing to release, but never after a failed test or release.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.pictures.result == 'success' && needs.test.result == 'success' && needs.release.result != 'failure' }}
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5

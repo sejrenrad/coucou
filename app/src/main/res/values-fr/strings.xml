@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language">fr</string>
+    <string name="app_name">Coucou</string>
+    <string name="widget_name">Compteur</string>
+    <string name="widget_description">Compte les jours avant une date, ou depuis une date</string>
+    <string name="widget_empty">Touchez pour choisir un compteur</string>
+    <string name="preview_big">12\u00A0jours</string>
+    <string name="preview_small">avant les vacances</string>
+
+    <!-- What the widgets say -->
+    <string name="today">Aujourd’hui</string>
+    <string name="until">avant %s</string>
+    <string name="since">depuis %s</string>
+    <string name="until_date">avant le %s</string>
+    <string name="since_date">depuis le %s</string>
+    <string name="milestone_today">aujourd’hui\u00A0!</string>
+    <string name="milestone_today_named">%s, aujourd’hui\u00A0!</string>
+    <string name="and">%1$s et %2$s</string>
+    <string name="over">plus de %s</string>
+    <string name="almost">presque %s</string>
+
+    <!-- The app -->
+    <string name="new_counter">Nouveau compteur</string>
+    <string name="edit_counter">Compteur</string>
+    <string name="choose_counter">Que doit montrer ce widget\u00A0?</string>
+    <string name="empty_title">Que voulez-vous compter\u00A0?</string>
+    <string name="empty_text">Créez un compteur, puis posez-le sur votre écran d’accueil. Vous pouvez en avoir autant que vous voulez.</string>
+    <string name="kind_until">Jusqu’à une date</string>
+    <string name="kind_until_example">12 jours avant les vacances</string>
+    <string name="kind_since">Depuis une date</string>
+    <string name="kind_since_example">8 ans dans cette maison</string>
+    <string name="kind_milestone">Prochain cap</string>
+    <string name="kind_milestone_example">1 jour avant 20 ans de mariage</string>
+    <string name="date">Date</string>
+    <string name="date_start">Date de départ</string>
+    <string name="words_until">Qu’attendez-vous\u00A0?</string>
+    <string name="words_until_hint">les vacances</string>
+    <string name="words_since">Les mots après le nombre</string>
+    <string name="words_since_hint">de mariage</string>
+    <string name="words_since_help">Par exemple\u00A0: de mariage, dans cette maison, sans fumer</string>
+    <string name="yearly">Tous les ans</string>
+    <string name="yearly_help">Recommence après le jour J, comme Noël ou un anniversaire</string>
+    <string name="milestones">Caps</string>
+    <string name="step_year">Tous les ans</string>
+    <string name="step_years_5">Tous les 5 ans</string>
+    <string name="step_years_10">Tous les 10 ans</string>
+    <string name="step_month">Tous les mois</string>
+    <string name="step_days_100">Tous les 100 jours</string>
+    <string name="step_days_1000">Tous les 1\u202F000 jours</string>
+    <string name="writing">Comment l’écrire</string>
+    <string name="writing_days">En jours</string>
+    <string name="writing_full">En détail</string>
+    <string name="writing_rounded">Arrondi</string>
+    <string name="color">Couleur</string>
+    <string name="tint_cowslip">Jaune coucou</string>
+    <string name="tint_leaf">Vert feuille</string>
+    <string name="tint_sky">Bleu ciel</string>
+    <string name="tint_rose">Rose</string>
+    <string name="tint_brick">Rouge brique</string>
+    <string name="tint_lilac">Lilas</string>
+    <string name="tint_cream">Crème</string>
+    <string name="tint_night">Nuit</string>
+    <string name="save">Enregistrer</string>
+    <string name="use">Utiliser ce compteur</string>
+    <string name="pin">Mettre sur l’accueil</string>
+    <string name="pin_by_hand_title">Ajoutez-le depuis l’écran d’accueil</string>
+    <string name="pin_by_hand">Le compteur est enregistré. Cet écran d’accueil ne laisse pas une appli poser un widget\u00A0: appuyez longuement sur un endroit vide, choisissez Widgets, puis Coucou.</string>
+    <string name="delete">Supprimer</string>
+    <string name="delete_title">Supprimer ce compteur\u00A0?</string>
+    <string name="delete_text">Les widgets qui le montrent en demanderont un autre.</string>
+    <string name="cancel">Annuler</string>
+    <string name="ok">OK</string>
+    <string name="back">Retour</string>
+    <string name="settings">Réglages</string>
+    <string name="change_language">Changer la langue</string>
+    <string name="website">Site web</string>
+    <string name="version">Version %s</string>
+
+    <plurals name="days">
+        <item quantity="one">jour</item>
+        <item quantity="other">jours</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">mois</item>
+        <item quantity="other">mois</item>
+    </plurals>
+    <plurals name="years">
+        <item quantity="one">an</item>
+        <item quantity="other">ans</item>
+    </plurals>
+    <plurals name="months_half">
+        <item quantity="one">%s\u00A0mois et demi</item>
+        <item quantity="other">%s\u00A0mois et demi</item>
+    </plurals>
+    <plurals name="years_half">
+        <item quantity="one">%s\u00A0an et demi</item>
+        <item quantity="other">%s\u00A0ans et demi</item>
+    </plurals>
+</resources>
