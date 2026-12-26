@@ -141,6 +141,18 @@ def home():
     time.sleep(1.5)
 
 
+def widgets_page(lang):
+    """The home screen, on the page with the widgets: the launcher adds one when the first is full."""
+    home()
+    for _ in range(3):
+        if TEXTS[lang]["wedding"] in on_screen():
+            return
+        w, h = screen().size
+        shell(f"input swipe {int(w * .85)} {h // 2} {int(w * .15)} {h // 2} 200")
+        time.sleep(1.5)
+    raise TimeoutError(f"No widgets on the home screen, which says: {on_screen()}")
+
+
 def save(lang, name):
     picture = settled()
     if max(ImageStat.Stat(picture).stddev) < 8:
@@ -186,8 +198,7 @@ def widgets(lang):
         tap(wait("Add to home screen"))
         placed.add(c["id"])
         time.sleep(3)
-    home()
-    wait_text(TEXTS[lang]["wedding"])
+    widgets_page(lang)
     save(lang, "home")
 
 
@@ -197,8 +208,7 @@ def midnight(lang):
     time.sleep(3)
     adb("wait-for-device")
     shell("settings put global auto_time 0")
-    home()
-    wait_text(TEXTS[lang]["wedding"])
+    widgets_page(lang)
     shell(f"date {date.today():%m%d}2359{date.today():%Y}.40")
     time.sleep(8)
     wait_text(TEXTS[lang]["wedding"], 5)
@@ -240,6 +250,9 @@ if __name__ == "__main__":
     shell("wm density 700")
     time.sleep(8)
     home()
+    w, h = screen().size
+    shell(f"input swipe {int(w * .85)} {h // 2} {int(w * .15)} {h // 2} 200")
+    time.sleep(1.5)
     settled().save(DEBUG / "narrow.png")
     shell("wm density reset")
     if failed:

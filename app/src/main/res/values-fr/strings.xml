@@ -16,7 +16,7 @@
     <string name="since_date">depuis le %s</string>
     <string name="milestone_today">aujourd’hui\u00A0!</string>
     <string name="milestone_today_named">%s, aujourd’hui\u00A0!</string>
-    <string name="and">%1$s et %2$s</string>
+    <string name="and">%1$s et\u00A0%2$s</string>
     <string name="over">plus de %s</string>
     <string name="almost">presque %s</string>
 

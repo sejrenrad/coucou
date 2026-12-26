@@ -16,7 +16,7 @@
     <string name="since_date">since %s</string>
     <string name="milestone_today">today!</string>
     <string name="milestone_today_named">%s, today!</string>
-    <string name="and">%1$s and %2$s</string>
+    <string name="and">%1$s and\u00A0%2$s</string>
     <string name="over">over %s</string>
     <string name="almost">almost %s</string>
 

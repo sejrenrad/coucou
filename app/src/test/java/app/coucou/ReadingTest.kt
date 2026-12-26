@@ -35,7 +35,7 @@ class ReadingTest {
         val twenty = Span(20, Measure.YEAR)
         assertEquals(Reading.UntilMilestone(days(1), twenty), c.read(d("2026-12-26")))
         assertEquals(Reading.MilestoneToday(twenty), c.read(d("2026-12-27")))
-        assertEquals(Reading.UntilMilestone(days(365), Span(21, Measure.YEAR)), c.read(d("2026-12-28")))
+        assertEquals(Reading.UntilMilestone(days(364), Span(21, Measure.YEAR)), c.read(d("2026-12-28")))
     }
 
     @Test fun `other milestones`() {

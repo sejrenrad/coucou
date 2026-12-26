@@ -108,7 +108,7 @@ fun face(context: Context, counter: Counter?, today: LocalDate, width: Float, he
         ?: Phrase(context.getString(R.string.app_name), context.getString(R.string.widget_empty))
     // The margins and the shares of the height are those of layout/widget.xml.
     val inside = width - 20
-    val high = height - 16
+    val high = height - 20
     views.setInt(R.id.back, "setColorFilter", tint.back)
     views.write(BIG, fit(phrase.big, inside, high * .6f, 96f), tint.text)
     views.write(SMALL, fit(phrase.small, inside, high * .4f, 18f), tint.text)
