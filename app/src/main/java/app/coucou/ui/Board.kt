@@ -13,11 +13,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -25,7 +26,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -99,15 +100,15 @@ fun Board(counters: List<Counter>, today: LocalDate, choosing: Boolean, onOpen: 
                     )
                 }
             }
-            ExtendedFloatingActionButton(
-                text = { Text(stringResource(R.string.new_counter)) },
-                icon = { Icon(painterResource(R.drawable.ic_add), null) },
+            // Round, and in this corner: most widgets have no words there.
+            FloatingActionButton(
                 onClick = { onNew(Kind.UNTIL) },
+                Modifier.align(Alignment.BottomEnd).padding(end = edges.calculateEndPadding(direction), bottom = edges.calculateBottomPadding())
+                    .padding(20.dp).size(64.dp),
                 shape = CircleShape,
                 containerColor = Color.White,
                 contentColor = Color(0xFF17181C),
-                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 20.dp),
-            )
+            ) { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.new_counter), Modifier.size(28.dp)) }
         }
     }
     if (settings) SettingsDialog { settings = false }
@@ -147,7 +148,8 @@ private fun Empty(today: LocalDate, onNew: (Kind) -> Unit, modifier: Modifier, h
                     Row(horizontalArrangement = Arrangement.spacedBy((-18).dp), verticalAlignment = Alignment.CenterVertically) {
                         Picture(samples.getValue(Kind.UNTIL), Style.HORIZON, 0, Modifier.weight(1f, fill = false).rotate(-7f))
                         Picture(samples.getValue(Kind.MILESTONE), Style.HALO, 3, Modifier.weight(1.12f, fill = false).zIndex(1f))
-                        Picture(samples.getValue(Kind.SINCE), Style.MOSAIC, 1, Modifier.weight(1f, fill = false).rotate(7f))
+                        // A round one: its words are not under the one in the middle.
+                        Picture(samples.getValue(Kind.SINCE), Style.BLOOM, 4, Modifier.weight(1f, fill = false).rotate(7f))
                     }
                 }
             }

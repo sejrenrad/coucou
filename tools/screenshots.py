@@ -40,10 +40,10 @@ def demo(lang):
     return [
         counter("holidays", "HORIZON", 0, "UNTIL", today + timedelta(days=47), ("the holidays", "les vacances"), begun=ago(days=120)),
         counter("wedding", "HALO", 3, "MILESTONE", tomorrow.replace(year=tomorrow.year - 20), ("of marriage", "de mariage")),
-        counter("house", "MOSAIC", 1, "SINCE", ago(years=8, days=40), ("in this house", "dans cette maison"), writing="ROUNDED"),
+        counter("house", "MOSAIC", 1, "SINCE", ago(years=8, days=290), ("in this house", "dans cette maison"), writing="ROUNDED"),
         counter("christmas", "TIDE", 0, "UNTIL", date(2020, 12, 25), ("Christmas", "Noël"), yearly=True),
         counter("smoking", "BEADS", 0, "SINCE", ago(days=212), ("without smoking", "sans fumer")),
-        counter("cat", "ECLIPSE", 0, "SINCE", ago(years=3, days=133), ("with Olive the cat", "avec Olive le chat"), writing="FULL"),
+        counter("cat", "ECLIPSE", 0, "SINCE", ago(years=3, days=215), ("with Olive the cat", "avec Olive le chat"), writing="FULL"),
         counter("guitar", "BLOOM", 0, "SINCE", ago(years=1, days=340), ("of guitar", "de guitare"), writing="ROUNDED"),
         counter("concert", "MATRIX", 0, "UNTIL", today + timedelta(days=26), ("the concert", "le concert"), begun=ago(days=40)),
     ]
@@ -149,6 +149,8 @@ def write(path, text):
 
 def start(counter=None):
     shell(f"am start -W -n {APP}/.MainActivity --activity-clear-task" + (f" --es counter {counter}" if counter else ""))
+    # On an empty spot at the top: after a touch, no button has the grey of the one that a keyboard would press.
+    tap((540, 190))
 
 
 def home():
