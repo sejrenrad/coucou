@@ -22,21 +22,23 @@ Il faut deux secrets dans le dépôt : `SIGNING_KEY` (`base64 -w0 signing/coucou
 
 ## Les captures d'écran et le site
 
-Les captures ne sont pas dans le dépôt. GitHub installe l'appli sur un émulateur Android, la remplit de compteurs inventés, pose les widgets sur l'écran d'accueil et photographie le résultat, en anglais et en français. Il avance aussi l'horloge à 23 h 59 et vérifie que les widgets changent à minuit. Si une étape échoue, tout s'arrête, et le fichier `screenshots` de l'exécution montre ce qu'il y avait à l'écran.
+Les captures ne sont pas dans le dépôt. GitHub installe l'appli sur un émulateur Android, la remplit de compteurs inventés, pose les widgets sur l'écran d'accueil et photographie le résultat, en anglais et en français. Il vérifie aussi qu'un widget peut changer de compteur, avance l'horloge à 23 h 59 et vérifie que les widgets changent à minuit. Si une étape échoue, tout s'arrête, et le fichier `screenshots` de l'exécution montre ce qu'il y avait à l'écran.
 
 - `tools/screenshots.py` : les compteurs de démonstration, et une fonction par image. Si vous changez un bouton ou un titre dans l'appli, changez-le aussi là.
-- `tools/site.sh` : assemble le site à partir de `site/` et des captures.
+- `PicturesTest.kt` : dessine chaque style à toutes les tailles avec le code graphique d'Android, vérifie que les mots se lisent bien, et fait les images des styles pour le site et les README. Le fichier `pictures` de l'exécution les contient toutes, à regarder après avoir changé un dessin.
+- `tools/site.sh` : assemble le site à partir de `site/`, de ces images et des captures.
 
 ## Ce qui se trouve où
 
-L'appli est écrite en Kotlin avec Jetpack Compose. Les widgets sont des `RemoteViews`, et l'appli montre ces mêmes vues plutôt qu'une imitation.
+L'appli est écrite en Kotlin avec Jetpack Compose. Un widget est une image dessinée par l'appli, et l'appli montre ces mêmes dessins plutôt qu'une imitation.
 
 | Dans `app/src/main/java/app/coucou/` | |
 |---|---|
 | `Counter.kt` | de quoi est fait un compteur |
 | `Reading.kt` | le calendrier : ce que dit un compteur un jour donné, sans les mots |
 | `Words.kt` | la même chose en une phrase, en français ou en anglais |
-| `Fit.kt` | coupe un texte en lignes pour avoir les plus grandes lettres possible |
-| `CounterWidget.kt` | dessine les widgets, les pose, les change à minuit |
+| `CounterWidget.kt` | affiche les widgets, les pose, les change à minuit |
 | `Store.kt` | enregistre les compteurs, et celui que montre chaque widget |
+| `draw/Pen.kt` | ce que les styles ont en commun : les couleurs, et des textes qui tiennent dans leur place |
+| `draw/Style.kt` | la liste des styles, chacun dans son fichier à côté |
 | `ui/` | les deux écrans : tous les compteurs, et un compteur |

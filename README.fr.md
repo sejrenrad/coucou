@@ -1,24 +1,26 @@
-<p align="center"><img src="https://sejrenrad.github.io/coucou/icon.png" width="120" alt="L'icône de Coucou : un coucou à la porte de son horloge"></p>
+<p align="center"><img src="https://sejrenrad.github.io/coucou/icon.png" width="112" alt="L'icône de Coucou : un coucou fait de formes simples"></p>
 
 <h1 align="center">Coucou</h1>
 
 <p align="center"><a href="README.md">English</a> · <b>Français</b></p>
 
-De petits widgets pour Android qui comptent les jours avant une date, ou depuis une date : « 364 jours avant Noël », « Plus de 8 ans dans cette maison », « 1 jour avant 20 ans de mariage ».
+De petits widgets pour Android qui comptent les jours avant une date, ou depuis une date : « 364 jours avant Noël », « plus de 8 ans dans cette maison », « 1 jour avant 20 ans de mariage ».
 
 **[Voir le site](https://sejrenrad.github.io/coucou/)** · **[Télécharger pour Android](../../releases/latest/download/Coucou.apk)** · [toutes les versions](../../releases)
 
+<p align="center"><img src="https://sejrenrad.github.io/coucou/styles-fr.webp" width="860" alt="Dix widgets, un dans chaque style"></p>
+
 <p align="center">
 <img src="https://sejrenrad.github.io/coucou/screenshots/fr/home.webp" width="220" alt="Un écran d'accueil avec plusieurs widgets">
-<img src="https://sejrenrad.github.io/coucou/screenshots/fr/board.webp" width="220" alt="Tous les compteurs dans l'appli">
 <img src="https://sejrenrad.github.io/coucou/screenshots/fr/editor.webp" width="220" alt="Le réglage d'un compteur">
+<img src="https://sejrenrad.github.io/coucou/screenshots/fr/board.webp" width="220" alt="Tous les compteurs dans l'appli">
 </p>
 
 ## Ce qu'elle fait
 
 Un compteur, c'est une date et quelques mots à vous. Il fonctionne de trois façons :
 
-- **Jusqu'à une date** : un compte à rebours, une seule fois ou tous les ans. Le jour venu, il dit « Aujourd'hui », puis il compte depuis cette date, ou recommence s'il est annuel.
+- **Jusqu'à une date** : un compte à rebours, une seule fois ou tous les ans. Le jour venu, il dit « Jour J », puis il compte depuis cette date, ou recommence s'il est annuel.
 - **Depuis une date** : le temps déjà passé.
 - **Prochain cap** : il part d'une date passée et fait le compte à rebours jusqu'au prochain chiffre rond. Vous choisissez ceux qui comptent : chaque année, tous les 5 ans, 10 ans, mois, 100 jours ou 1 000 jours.
 
@@ -28,11 +30,28 @@ La durée s'écrit comme vous préférez :
 |---|---|
 | En jours | 7 304 jours |
 | En détail | 19 ans, 11 mois et 29 jours |
-| Arrondi | Presque 20 ans |
+| Arrondi | presque 20 ans |
 
-Posez autant de widgets que vous voulez sur l'écran d'accueil, chacun avec son compteur et sa couleur, et réduisez-les jusqu'à une seule case. Ils changent à minuit, et une touche ouvre le compteur pour le modifier.
+Posez autant de widgets que vous voulez sur l'écran d'accueil, chacun avec son compteur, et réduisez-les jusqu'à une seule case. Ils changent à minuit, et une touche ouvre le compteur pour le modifier.
 
 L'appli est en français et en anglais, et suit la langue du téléphone.
+
+## Les styles
+
+Chaque style a six jeux de couleurs, et sa façon de montrer que le jour approche :
+
+| | |
+|---|---|
+| Horizon | le soleil se lève sur un paysage |
+| Halo | la lumière gagne du terrain |
+| Mosaïque | les carreaux se colorent un à un |
+| Marée | la couleur monte à travers le nombre |
+| Perles | une perle par jour, et celle d'aujourd'hui en couleur |
+| Éclipse | deux disques se rejoignent |
+| Cadran | soixante traits s'allument |
+| Matrice | la dernière rangée d'un panneau de lumières se remplit |
+| Fleur | la fleur s'ouvre depuis le cœur |
+| Épure | un trait s'allonge sous des lettres fines |
 
 ## Vos données
 
@@ -49,3 +68,4 @@ Une nouvelle version s'installe par-dessus l'ancienne et garde vos compteurs et 
 ## En savoir plus
 
 - [La construire, la tester, la publier](docs/fr/DEVELOPMENT.md)
+- Les polices sont Anybody, Figtree, Gabarito, Instrument Serif, Jost, Outfit et Young Serif, chacune sous [licence SIL Open Font](app/src/main/assets/fonts/licences)

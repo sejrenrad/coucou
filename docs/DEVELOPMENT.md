@@ -22,21 +22,23 @@ The workflow needs two repository secrets: `SIGNING_KEY` (`base64 -w0 signing/co
 
 ## The screenshots and the website
 
-The screenshots are not in the repository. GitHub installs the app on an Android emulator, fills it with invented counters, places the widgets on the home screen and photographs the result, in English and in French. It also moves the clock to 23:59 and checks that the widgets change at midnight. If a step fails, the build stops, and the `screenshots` file of the run shows what was on the screen.
+The screenshots are not in the repository. GitHub installs the app on an Android emulator, fills it with invented counters, places the widgets on the home screen and photographs the result, in English and in French. It also checks that a widget can change its counter, moves the clock to 23:59 and checks that the widgets change at midnight. If a step fails, the build stops, and the `screenshots` file of the run shows what was on the screen.
 
 - `tools/screenshots.py`: the demo counters, and one function per picture. After changing a button or a title in the app, change its name there too.
-- `tools/site.sh`: puts the website together from `site/` and the screenshots.
+- `PicturesTest.kt`: draws every style at every size with the graphics code of Android, checks that the words can be read, and makes the pictures of the styles for the website and the READMEs. The `pictures` file of the run has them all, to be looked at after changing a drawing.
+- `tools/site.sh`: puts the website together from `site/`, those pictures and the screenshots.
 
 ## What is where
 
-The app is written in Kotlin with Jetpack Compose. The widgets are `RemoteViews`, and the app shows those same views instead of an imitation.
+The app is written in Kotlin with Jetpack Compose. A widget is a picture drawn by the app, and the app shows the same drawings instead of an imitation.
 
 | In `app/src/main/java/app/coucou/` | |
 |---|---|
 | `Counter.kt` | what a counter is made of |
 | `Reading.kt` | the calendar: what a counter says on a given day, without any words |
 | `Words.kt` | the same thing as a sentence, in English or French |
-| `Fit.kt` | cuts a text into the lines that allow the largest letters |
-| `CounterWidget.kt` | draws the widgets, places them, changes them at midnight |
+| `CounterWidget.kt` | shows the widgets, places them, changes them at midnight |
 | `Store.kt` | saves the counters, and which one each widget shows |
+| `draw/Pen.kt` | what the styles have in common: colours, and texts that fit in their place |
+| `draw/Style.kt` | the list of the styles, each in its own file next to it |
 | `ui/` | the two screens: all the counters, and one counter |

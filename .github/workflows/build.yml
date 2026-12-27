@@ -21,7 +21,7 @@ jobs:
       - uses: actions/cache@v6
         with: { path: ~/.m2/repository/org/robolectric, key: "robolectric-${{ hashFiles('app/build.gradle.kts') }}", restore-keys: robolectric- }
       - run: ./gradlew --no-daemon :app:testDebugUnitTest
-      # Every style at every size, to be looked at.
+      # Every style at every size, to be looked at, and the pictures of the website.
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: pictures, path: app/build/pictures }
@@ -66,13 +66,15 @@ jobs:
 
   pictures:
     name: Screenshots and website
-    needs: build
+    needs: [test, build]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with: { name: debug }
+      - uses: actions/download-artifact@v8
+        with: { name: pictures, path: app/build/pictures }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin python3-pil > /dev/null
       # The emulator is far too slow without hardware acceleration.
       - name: Allow KVM

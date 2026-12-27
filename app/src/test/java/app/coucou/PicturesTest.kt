@@ -18,6 +18,7 @@ import app.coucou.draw.SETS
 import app.coucou.draw.Side
 import app.coucou.draw.Style
 import app.coucou.draw.WIDTH
+import app.coucou.draw.colors
 import app.coucou.draw.picture
 import org.junit.Assert.fail
 import org.junit.Test
@@ -152,26 +153,48 @@ class PicturesTest {
         report("contrasts", problems)
     }
 
-    // ---- For the website
+    // ---- For the website and the READMEs: tools/site.sh takes these pictures
 
-    /** The same wait in every style, from its first day to the last: tools/site.sh takes these strips. */
-    @Test fun `strips of a whole wait`() {
+    @Test fun `strips of a whole wait, in every style`() {
         val left = listOf(30L, 26L, 22L, 18L, 14L, 11L, 8L, 5L, 3L, 1L, 0L)
         val sets = mapOf(
             Style.HORIZON to 0, Style.HALO to 0, Style.MOSAIC to 0, Style.TIDE to 1, Style.BEADS to 0,
             Style.ECLIPSE to 0, Style.DIAL to 3, Style.MATRIX to 2, Style.BLOOM to 5, Style.LINE to 1,
         )
+        // Two empty pixels on each side: when a browser shows one day, nothing of the others may appear.
         val scale = 1.5f
-        val width = WIDTH * scale
+        val step = WIDTH * scale + 4
         for ((language, words) in listOf("en" to "the holidays", "fr" to "les vacances")) for (style in Style.entries) {
             val context = Samples.context(language)
-            val strip = Bitmap.createBitmap((width * left.size).toInt(), (HEIGHT * scale).toInt(), Bitmap.Config.ARGB_8888)
+            val strip = Bitmap.createBitmap((step * left.size).toInt(), (HEIGHT * scale).toInt(), Bitmap.Config.ARGB_8888)
             left.forEachIndexed { i, days ->
-                val counter = Counter("site", day = Samples.today.toEpochDay() + days, words = words, from = Samples.today.toEpochDay() + days - 30)
-                val face = Words(context).face(counter, Samples.today)
-                Canvas(strip).drawBitmap(picture(context, face, style, sets.getValue(style), WIDTH, HEIGHT, scale), i * width, 0f, null)
+                val day = Samples.today.toEpochDay() + days
+                val face = Words(context).face(Counter("site", day = day, words = words, from = day - 30), Samples.today)
+                Canvas(strip).drawBitmap(picture(context, face, style, sets.getValue(style), WIDTH, HEIGHT, scale), i * step + 2, 0f, null)
             }
-            save(strip, "strips/$language/${style.name.lowercase()}")
+            save(strip, "site/strips/$language/${style.name.lowercase()}")
+        }
+    }
+
+    @Test fun `the ten styles together`() {
+        for (language in listOf("en", "fr")) {
+            val faces = Samples.faces(language)
+            fun item(style: Style, set: Int, id: String, progress: Float? = null) =
+                Item(style, set, faces.getValue(id).let { if (progress == null) it else it.copy(progress = progress) }, WIDTH, HEIGHT)
+            sheet(
+                "site/styles-$language", language, 5 * 192 + 16, listOf(
+                    listOf(
+                        item(Style.HORIZON, 0, "holidays"), item(Style.HALO, 3, "wedding"), item(Style.TIDE, 1, "smoking"),
+                        item(Style.MOSAIC, 1, "house", .7f), item(Style.BEADS, 0, "holidays"),
+                    ),
+                    listOf(
+                        item(Style.ECLIPSE, 0, "cat", .55f), item(Style.BLOOM, 5, "almost"), item(Style.MATRIX, 2, "holidays"),
+                        item(Style.LINE, 1, "christmas", .4f), item(Style.DIAL, 3, "smoking"),
+                    ),
+                ),
+                // The sunrise of the website.
+                colors(0x262A5A, 0x74386F, 0xB84D3D),
+            )
         }
     }
 
@@ -183,15 +206,16 @@ class PicturesTest {
 
     private class Item(val style: Style, val set: Int, val face: Face, val w: Float, val h: Float)
 
-    private fun sheet(name: String, language: String, width: Int, rows: List<List<Item>>) {
+    /** Several widgets on a wallpaper. */
+    private fun sheet(name: String, language: String, width: Int, rows: List<List<Item>>, wallpaper: IntArray = colors(0x3A5472, 0x8D6F7C)) {
         val gap = 16f
         val scale = 1.5f
         val height = rows.sumOf { row -> (row.maxOf { it.h } + gap).toDouble() }.toFloat() + gap
         val sheet = Bitmap.createBitmap((width * scale).toInt(), (height * scale).toInt(), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(sheet)
         canvas.scale(scale, scale)
-        val wallpaper = LinearGradient(0f, 0f, width.toFloat(), height, 0xFF3A5472.toInt(), 0xFF8D6F7C.toInt(), Shader.TileMode.CLAMP)
-        canvas.drawPaint(Paint().apply { shader = wallpaper })
+        val back = LinearGradient(0f, 0f, width * .4f, height, wallpaper, null, Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(0f, 0f, width.toFloat(), height, 40f, 40f, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = back })
         var y = gap
         for (row in rows) {
             var x = gap

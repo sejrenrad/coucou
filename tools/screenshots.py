@@ -79,9 +79,16 @@ def plain(text):
 def nodes():
     raw = shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml; rm -f /sdcard/ui.xml", check=False)
     try:
-        return list(ET.fromstring(raw[raw.index("<?xml"):]).iter("node"))
+        found = list(ET.fromstring(raw[raw.index("<?xml"):]).iter("node"))
     except (ValueError, ET.ParseError):
         return []
+    # A busy emulator complains that its own home screen "isn't responding", in front of everything else.
+    if any("isn't responding" in n.get("text", "") for n in found):
+        for n in found:
+            if n.get("text") == "Wait":
+                tap(centre(n))
+        return []
+    return found
 
 
 def centre(node):
@@ -308,11 +315,15 @@ def cells(lang):
 
 def prepare(apk):
     adb("install", "-r", "-g", apk)
-    for s in ("secure immersive_mode_confirmations confirmed", "global window_animation_scale 0", "global transition_animation_scale 0",
+    for s in ("global hide_error_dialogs 1", "secure immersive_mode_confirmations confirmed", "global window_animation_scale 0", "global transition_animation_scale 0",
               "global animator_duration_scale 0", "global sysui_demo_allowed 1"):
         shell(f"settings put {s}")
+    # The home screen has a lot to do just after the start, and again when the wallpaper changes.
+    home()
+    settled(30)
     shell(f"am broadcast --include-stopped-packages -n {APP}/.DemoWallpaper")
     time.sleep(5)
+    settled(30)
 
 
 def tidy():

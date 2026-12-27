@@ -3,116 +3,172 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Coucou · little countdown widgets for Android</title>
+<title>Coucou · countdown widgets for Android</title>
 <meta name="description" content="Little widgets for Android that count the days until a date, or since one.">
 <meta property="og:title" content="Coucou">
 <meta property="og:description" content="Little widgets for Android that count the days until a date, or since one.">
-<meta property="og:image" content="https://sejrenrad.github.io/coucou/icon.png">
-<meta name="theme-color" content="#F6C945">
+<meta property="og:image" content="https://sejrenrad.github.io/coucou/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#141a3c">
 <link rel="icon" href="icon.svg">
+<link rel="preload" href="fonts/instrument-serif.ttf" as="font" type="font/ttf" crossorigin>
 <style>
-:root{--yellow:#F6C945;--bark:#2E2503;--green:#1F4A38;--page:#FBFAF5;--ink:#1C1D1A;--soft:#5A5C54;--line:#DCDCD2;--field:#fff}
-@media(prefers-color-scheme:dark){:root{--page:#131512;--ink:#E8E8E1;--soft:#AFB1A7;--line:#34372F;--field:#1F221E}}
-*{box-sizing:border-box}
-html{background:var(--page);color:var(--ink);font:400 18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+@font-face{font-family:Figtree;src:url(fonts/figtree.ttf);font-weight:300 900;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(fonts/instrument-serif.ttf);font-display:swap}
+:root{color-scheme:light dark;--page:light-dark(#fff,#0f1116);--ink:light-dark(#14161c,#f2f2f4);--soft:light-dark(#555966,#abafbb);--line:light-dark(#dfe1e7,#2b2e38);--field:light-dark(#f1f2f6,#1b1e27);--sun:#ffe9b8}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--page);color:var(--ink);font:450 18px/1.5 Figtree,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 body{margin:0;overflow-x:clip}
 a{color:inherit}img{display:block;max-width:100%}
-.in{max-width:1040px;margin:0 auto;padding:0 22px}
-h1,h2{line-height:1.1;margin:0;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
-h1{font-size:clamp(56px,9vw,96px)}h2{font-size:clamp(28px,4vw,38px)}
-header{background:var(--yellow);color:var(--bark)}
-.langs{display:flex;justify-content:flex-end;gap:4px;padding-top:12px}
-.langs button{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:0;background:none;color:inherit;cursor:pointer}
-.langs button[aria-pressed=true]{font-weight:700;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:64px;align-items:end}
-.say{align-self:center;padding:16px 0 72px}
-.icon{width:104px;height:104px;margin:0 0 14px -8px}
-.pitch{font-size:24px;line-height:1.35;max-width:26ch;margin:16px 0 0;text-wrap:pretty}
-.btn{display:inline-flex;align-items:center;min-height:54px;margin:28px 0 12px;padding:0 26px;border-radius:14px;font-weight:600;text-decoration:none;background:var(--green);color:#fff}
-:is(.btn,button,a,input):focus-visible{outline:3px solid var(--green);outline-offset:3px}
-main :is(a,input):focus-visible,footer a:focus-visible{outline-color:#B98F12}
-.note{font-size:16px;margin:0;max-width:60ch}main .note{color:var(--soft)}
-.phone{padding:8px;border-radius:36px;background:#1B1D1A;margin-bottom:-80px;position:relative}
-.phone img{width:100%;height:auto;border-radius:28px}
-section.in{padding-top:84px}section.first{padding-top:128px}
-section.in>p{max-width:62ch;margin:14px 0 0}
-.fields{display:flex;flex-wrap:wrap;gap:16px;margin-top:26px}
-.fields label{flex:1 1 220px;max-width:320px;font-size:16px;color:var(--soft)}
-.fields input{display:block;width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--field);border:1px solid var(--soft);border-radius:12px;min-height:50px;padding:0 14px;margin-top:4px;color-scheme:light dark}
-.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:26px 0 0;padding:0;list-style:none}
-.faces li{display:flex;flex-direction:column}
-.face{flex:1;border-radius:22px;padding:16px 18px;min-height:132px;display:flex;flex-direction:column;justify-content:center}
-.face b{font-size:27px;line-height:1.12;font-weight:600;text-wrap:balance}.face span{margin-top:6px;line-height:1.3;overflow-wrap:anywhere}
-.faces p{margin:8px 4px 0;font-size:16px;color:var(--soft)}
-.two{display:grid;grid-template-columns:repeat(2,250px) minmax(0,1fr);gap:28px;align-items:center;margin-top:30px}
-.two img{width:100%;height:auto;border-radius:24px;border:1px solid var(--line)}
-.two div p{margin:0 0 20px}.two b{display:block;font-size:19px}
-.steps{margin:22px 0 0;padding-left:1.3em;max-width:66ch}.steps li{margin:10px 0;padding-left:6px}
-footer{margin-top:84px;border-top:1px solid var(--line);padding:26px 0 48px;font-size:16px;color:var(--soft)}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);gap:0}.say{padding-bottom:36px}.phone{width:min(270px,78vw);margin:0 auto -80px}.faces{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr 1fr}.two div{grid-column:1/-1}section.in{padding-top:64px}section.first{padding-top:128px}}
-@media(max-width:480px){.faces{gap:12px}.face{padding:14px;border-radius:18px;min-height:120px}.face b{font-size:22px}.face span{font-size:16px}.two{gap:14px}}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul{list-style:none}
+h1,h2,.said b{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(42px,5.6vw,72px);line-height:1}
+.in{max-width:1240px;margin:0 auto;padding:0 24px}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:6px}
+
+/* The sky gets lighter as the day comes near. */
+.sky{position:relative;color:#fff;padding-bottom:44px;background:linear-gradient(#0c1130,#1a2450 50%,#34407a)}
+.sky::before{content:"";position:absolute;inset:0;opacity:var(--p,0);background:linear-gradient(#262a5a,#74386f 52%,#b84d3d)}
+.sky>*{position:relative}
+nav{display:flex;align-items:center;justify-content:space-between;padding-top:18px}
+nav img{border-radius:12px}
+nav button{font:inherit;min-height:48px;padding:0 12px;border:0;background:none;color:inherit;cursor:pointer}
+nav button[aria-pressed=true]{font-weight:700;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px}
+.hello{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 72px;align-items:end;padding:22px 0 52px}
+h1{font-size:clamp(104px,20.5vw,264px);line-height:.82;letter-spacing:-.045em;margin-left:-.04em;padding-bottom:.08em}
+.pitch{font-size:clamp(20px,2vw,24px);line-height:1.35;max-width:27em;text-wrap:pretty}
+.get{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;border-radius:28px;background:#fff;color:#14161c;font-weight:700;text-decoration:none;transition:background .15s}
+.btn:hover{background:var(--sun)}
+.get span{font-size:16px}
+.styles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:34px 26px}
+/* Each picture is a strip: the same widget on eleven days. */
+.styles img{width:100%;height:auto;aspect-ratio:268/333;object-fit:cover;object-position:calc(var(--i,0)*10%) 0}
+.styles h3{font-size:19px;font-weight:700;margin-top:12px}
+.styles p{font-size:16px;line-height:1.35;text-wrap:pretty}
+.time{position:sticky;bottom:18px;z-index:2;width:min(580px,100%);margin:40px auto 0;padding:16px 28px 6px;border-radius:30px;background:rgb(11 13 32/.86);backdrop-filter:blur(18px)}
+.time label{display:block;font-size:20px;font-weight:700;text-align:center}
+input[type=range]{appearance:none;display:block;width:100%;height:48px;margin:0;background:none;cursor:pointer;color:#fff}
+input[type=range]:focus-visible{outline-offset:-4px;border-radius:14px}
+::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--sun) calc(var(--p,0)*100%),rgb(255 255 255/.3) 0)}
+::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--sun) calc(var(--p,0)*100%),rgb(255 255 255/.3) 0)}
+::-webkit-slider-thumb{appearance:none;width:30px;height:30px;margin-top:-13px;border-radius:50%;background:var(--sun);box-shadow:0 0 22px rgb(255 190 96/calc(.25 + .7*var(--p,0)))}
+::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:var(--sun);box-shadow:0 0 22px rgb(255 190 96/calc(.25 + .7*var(--p,0)))}
+
+section.in{padding-top:clamp(76px,10vw,132px)}
+.ways{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px 88px;align-items:start}
+.ways>div>p{margin:20px 0 28px;max-width:34em;color:var(--soft);text-wrap:pretty}
+.ways label{display:block;font-size:16px;font-weight:600;margin-top:16px}
+.ways input{display:block;width:100%;font:inherit;color:inherit;background:var(--field);border:0;border-radius:16px;min-height:56px;padding:0 18px;margin-top:6px}
+.said li{padding:20px 0 22px;border-bottom:1px solid var(--line)}
+.said li:first-child{padding-top:0}
+.said span{font-size:16px;color:var(--soft)}
+.said b{display:block;font-size:clamp(32px,3.7vw,48px);line-height:1.05;margin-top:2px;overflow-wrap:anywhere}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,310px));justify-content:space-between;gap:40px clamp(24px,5vw,72px);margin-top:52px}
+.phones figure{margin:0}
+.phones img{width:100%;height:auto;border-radius:38px;border:8px solid #08090c;outline:1px solid var(--line)}
+.phones figcaption{margin-top:18px;text-wrap:pretty}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,5vw,72px);margin-top:60px}
+.facts h3{font-size:20px;font-weight:700}
+.facts p,.phones figcaption{color:var(--soft)}
+.steps{margin-top:28px;max-width:44em;counter-reset:n;list-style:none}
+.steps li{counter-increment:n;position:relative;padding:14px 0 14px 60px;text-wrap:pretty}
+.steps li::before{content:counter(n);position:absolute;left:0;top:.12em;font:400 44px/1 "Instrument Serif",Georgia,serif}
+footer{margin-top:112px;border-top:1px solid var(--line);padding:28px 0 56px;color:var(--soft);font-size:16px}
+footer p{max-width:60em;margin-top:8px}
+@media(max-width:1000px){.styles{grid-template-columns:repeat(4,minmax(0,1fr))}.hello{grid-template-columns:minmax(0,1fr);padding:30px 0 40px}.ways{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.styles{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 18px}.styles p{font-size:15px}.phones{grid-template-columns:minmax(0,310px);justify-content:center;gap:52px}.facts{grid-template-columns:minmax(0,1fr)}.in{padding:0 20px}h1{font-size:min(31vw,200px)}}
 </style>
 </head>
 <body>
-<header><div class="in">
-<div class="langs" role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="fr">Français</button></div>
-<div class="hero">
-<div class="say">
-<img class="icon" src="icon.svg" width="104" height="104" alt="">
+<header class="sky" id="sky"><div class="in">
+<nav><img src="icon.svg" width="48" height="48" alt=""><div role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="fr">Français</button></div></nav>
+<div class="hello">
 <h1>Coucou</h1>
-<p class="pitch" data-fr="De petits widgets qui comptent les jours avant une date, ou depuis une date.">Little widgets that count the days until a date, or since one.</p>
-<a class="btn" href="https://github.com/sejrenrad/coucou/releases/latest/download/Coucou.apk" data-fr="Télécharger pour Android">Download for Android</a>
-<p class="note" data-fr="Android 8 ou plus récent. Gratuit, sans publicité.">Android 8 or later. Free, no ads.</p>
+<div><p class="pitch" data-fr="De petits widgets qui comptent les jours avant une date, ou depuis une date. Chaque style montre à sa façon que le jour approche.">Little widgets that count the days until a date, or since one. Each style has its own way of showing that the day is coming.</p>
+<div class="get"><a class="btn" href="https://github.com/sejrenrad/coucou/releases/latest/download/Coucou.apk" data-fr="Télécharger pour Android">Download for Android</a><span data-fr="Android 8 ou plus récent. Gratuit, sans publicité.">Android 8 or later. Free, no ads.</span></div></div>
 </div>
-<div class="phone"><img src="screenshots/en/home.webp" data-src="screenshots/fr/home.webp" width="540" height="1200" alt="A home screen with several Coucou widgets" data-alt="Un écran d'accueil avec plusieurs widgets Coucou"></div>
-</div>
+<ul class="styles">
+<li><img src="strips/en/horizon.webp" data-src="strips/fr/horizon.webp" width="268" height="333" alt=""><h3 data-fr="Horizon">Horizon</h3><p data-fr="Le soleil se lève.">The sun comes up.</p></li>
+<li><img src="strips/en/halo.webp" data-src="strips/fr/halo.webp" width="268" height="333" alt=""><h3 data-fr="Halo">Halo</h3><p data-fr="La lumière gagne du terrain.">The light spreads.</p></li>
+<li><img src="strips/en/mosaic.webp" data-src="strips/fr/mosaic.webp" width="268" height="333" alt=""><h3 data-fr="Mosaïque">Mosaic</h3><p data-fr="Les carreaux se colorent un à un.">The tiles take their colours, one by one.</p></li>
+<li><img src="strips/en/tide.webp" data-src="strips/fr/tide.webp" width="268" height="333" alt=""><h3 data-fr="Marée">Tide</h3><p data-fr="La couleur monte à travers le nombre.">The colour rises through the number.</p></li>
+<li><img src="strips/en/beads.webp" data-src="strips/fr/beads.webp" width="268" height="333" alt=""><h3 data-fr="Perles">Beads</h3><p data-fr="Une perle par jour, celle d’aujourd’hui en couleur.">A bead for each day, and today’s in colour.</p></li>
+<li><img src="strips/en/eclipse.webp" data-src="strips/fr/eclipse.webp" width="268" height="333" alt="" loading="lazy"><h3 data-fr="Éclipse">Eclipse</h3><p data-fr="Deux disques se rejoignent.">Two discs come together.</p></li>
+<li><img src="strips/en/dial.webp" data-src="strips/fr/dial.webp" width="268" height="333" alt="" loading="lazy"><h3 data-fr="Cadran">Dial</h3><p data-fr="Soixante traits s’allument.">Sixty ticks light up.</p></li>
+<li><img src="strips/en/matrix.webp" data-src="strips/fr/matrix.webp" width="268" height="333" alt="" loading="lazy"><h3 data-fr="Matrice">Matrix</h3><p data-fr="Un panneau de petites lumières.">A panel of little lights.</p></li>
+<li><img src="strips/en/bloom.webp" data-src="strips/fr/bloom.webp" width="268" height="333" alt="" loading="lazy"><h3 data-fr="Fleur">Bloom</h3><p data-fr="La fleur s’ouvre depuis le cœur.">The flower opens from its heart.</p></li>
+<li><img src="strips/en/line.webp" data-src="strips/fr/line.webp" width="268" height="333" alt="" loading="lazy"><h3 data-fr="Épure">Line</h3><p data-fr="Des lettres fines, à même le fond d’écran.">Thin letters, right on the wallpaper.</p></li>
+</ul>
+<div class="time"><label for="days" id="when"></label><input type="range" id="days" min="0" max="10" value="0"></div>
 </div></header>
 <main>
-<section class="first in">
-<h2 data-fr="Une date, quelques mots">A date and a few words</h2>
-<p data-fr="Choisissez un jour qui compte pour vous. Le même jour peut se raconter de plusieurs façons.">Pick a day that matters to you. The same day can be told in several ways.</p>
-<div class="fields">
+<section class="in ways">
+<div>
+<h2 data-fr="Un même jour, quatre façons de le dire">One day, four ways to say it</h2>
+<p data-fr="Choisissez un jour qui compte pour vous. Un widget peut attendre son prochain cap, ou dire depuis combien de temps il est passé.">Pick a day that matters to you. A widget can wait for its next milestone, or tell how long ago it was.</p>
 <label><span data-fr="Depuis quel jour ?">Since which day?</span><input id="date" type="date" min="1900-01-01"></label>
 <label><span data-fr="Les mots après le nombre">Words after the number</span><input id="words" maxlength="60" autocomplete="off"></label>
 </div>
-<ul class="faces" id="faces" aria-live="polite">
-<li><div class="face" style="background:#F6C945;color:#2E2503"><b></b><span></span></div><p data-fr="Prochain cap">Next milestone</p></li>
-<li><div class="face" style="background:#BFDDEA;color:#10303D"><b></b><span></span></div><p data-fr="Arrondi">Rounded</p></li>
-<li><div class="face" style="background:#2C5A45;color:#F1F7EF"><b></b><span></span></div><p data-fr="En détail">In full</p></li>
-<li><div class="face" style="background:#D2C7EE;color:#2A1F47"><b></b><span></span></div><p data-fr="En jours">In days</p></li>
+<ul class="said" id="said" aria-live="polite">
+<li><span data-fr="Prochain cap">Next milestone</span><b></b></li>
+<li><span data-fr="Arrondi">Rounded</span><b></b></li>
+<li><span data-fr="En détail">In full</span><b></b></li>
+<li><span data-fr="En jours">In days</span><b></b></li>
 </ul>
 </section>
 <section class="in">
 <h2 data-fr="Autant de widgets que vous voulez">As many widgets as you want</h2>
-<div class="two">
-<img src="screenshots/en/board.webp" data-src="screenshots/fr/board.webp" width="540" height="1200" alt="All the counters in the app" data-alt="Tous les compteurs dans l'appli">
-<img src="screenshots/en/editor.webp" data-src="screenshots/fr/editor.webp" width="540" height="1200" alt="Setting up a counter" data-alt="Le réglage d'un compteur">
-<div>
-<p><b data-fr="Avant, depuis, ou jusqu'au prochain cap">Until, since, or to the next milestone</b><span data-fr="Noël revient tous les ans, la maison compte ses années, et le mariage attend ses 20 ans.">Christmas comes back every year, the house counts its years, and the marriage waits for its 20th.</span></p>
-<p><b data-fr="Toujours à jour">Always right</b><span data-fr="Les widgets changent à minuit. Le grand jour, ils disent « Aujourd'hui ».">The widgets change at midnight. On the big day, they say “Today”.</span></p>
-<p><b data-fr="De la taille que vous voulez">Any size you like</b><span data-fr="Une seule case suffit, et le texte grandit avec le widget.">A single cell is enough, and the text grows with the widget.</span></p>
-<p><b data-fr="Rien que sur votre téléphone">Only on your phone</b><span data-fr="Vos dates y restent : l'appli ne demande aucune autorisation, pas même internet.">Your dates stay there: the app asks for no permission, not even internet access.</span></p>
+<div class="phones">
+<figure><img src="screenshots/en/home.webp" data-src="screenshots/fr/home.webp" width="540" height="1200" loading="lazy" alt="A home screen with several Coucou widgets" data-alt="Un écran d’accueil avec plusieurs widgets Coucou"><figcaption data-fr="Chaque widget a son compteur, son style et ses couleurs.">Every widget has its own counter, style and colours.</figcaption></figure>
+<figure><img src="screenshots/en/editor.webp" data-src="screenshots/fr/editor.webp" width="540" height="1200" loading="lazy" alt="Setting up a counter in the app" data-alt="Le réglage d’un compteur dans l’appli"><figcaption data-fr="Glissez pour changer de style, comme le cadran d’une montre.">Swipe to change the style, like the face of a watch.</figcaption></figure>
+<figure><img src="screenshots/en/board.webp" data-src="screenshots/fr/board.webp" width="540" height="1200" loading="lazy" alt="All the counters in the app" data-alt="Tous les compteurs dans l’appli"><figcaption data-fr="L’appli montre vos compteurs sur votre propre fond d’écran.">The app shows your counters on your own wallpaper.</figcaption></figure>
 </div>
+<div class="facts">
+<div><h3 data-fr="Toujours à jour">Always right</h3><p data-fr="Les widgets changent à minuit. Noël et les anniversaires recommencent tous les ans.">The widgets change at midnight. Christmas and birthdays start again every year.</p></div>
+<div><h3 data-fr="De la taille que vous voulez">Any size you like</h3><p data-fr="D’une seule case à tout l’écran, le dessin et les mots s’adaptent.">From a single cell to the whole screen, the picture and the words adapt.</p></div>
+<div><h3 data-fr="Rien que sur votre téléphone">Only on your phone</h3><p data-fr="Vos dates y restent : l’appli ne demande aucune autorisation, pas même internet.">Your dates stay there: the app asks for no permission, not even internet access.</p></div>
 </div>
 </section>
 <section class="in">
-<h2 data-fr="L'installer sur un téléphone">Install it on a phone</h2>
+<h2 data-fr="L’installer">Install it</h2>
 <ol class="steps">
 <li data-fr="Sur le téléphone, téléchargez Coucou.apk avec le bouton du haut, puis ouvrez-le.">On your phone, download Coucou.apk with the button at the top, then open it.</li>
-<li data-fr="Android demande une fois l'autorisation d'installer des applis depuis cette source : acceptez, puis revenez en arrière.">Android asks once for permission to install apps from this source: allow it, then go back.</li>
-<li data-fr="Touchez « Installer ». Si Play Protect dit que le développeur est inconnu, c'est normal pour une appli hors du Play Store.">Tap “Install”. If Play Protect says the developer is unknown, that is normal for an app that does not come from the Play Store.</li>
-<li data-fr="Créez un compteur, puis touchez « Mettre sur l'accueil ».">Make a counter, then tap “Put on home screen”.</li>
+<li data-fr="Android demande une fois l’autorisation d’installer des applis depuis cette source : acceptez, puis revenez en arrière.">Android asks once for permission to install apps from this source: allow it, then go back.</li>
+<li data-fr="Touchez « Installer ». Si Play Protect dit que le développeur est inconnu, c’est normal pour une appli hors du Play Store.">Tap “Install”. If Play Protect says the developer is unknown, that is normal for an app that does not come from the Play Store.</li>
+<li data-fr="Créez un compteur, puis touchez « Mettre sur l’accueil ».">Make a counter, then tap “Put on home screen”.</li>
 </ol>
 </section>
 </main>
-<footer><div class="in"><a href="https://github.com/sejrenrad/coucou" data-fr="Code source">Source code</a></div></footer>
+<footer><div class="in"><a href="https://github.com/sejrenrad/coucou" data-fr="Code source">Source code</a><p data-fr="Polices : Anybody, Figtree, Gabarito, Instrument Serif, Jost, Outfit et Young Serif, sous licence SIL Open Font.">Typefaces: Anybody, Figtree, Gabarito, Instrument Serif, Jost, Outfit and Young Serif, under the SIL Open Font License.</p></div></footer>
 <script>
 // English is in the page, French in data-fr. The browser picks the language, then the buttons.
 {
 const $ = q => document.querySelector(q), all = q => [...document.querySelectorAll(q)];
-const T = all('[data-fr]').map(e => [e, e.textContent, e.dataset.fr]), I = all('img[data-src]').map(e => [e, e.getAttribute('src'), e.alt, e.dataset.src, e.dataset.alt]);
+const T = all('[data-fr]').map(e => [e, e.textContent, e.dataset.fr]), I = all('img[data-src]').map(e => [e, e.getAttribute('src'), e.alt, e.dataset.src, e.dataset.alt ?? '']);
 const WORDS = { en: 'of marriage', fr: 'de mariage' };
 let lang = 'en', touched = false;
+
+// ---- The styles, day after day
+
+const LEFT = [30, 26, 22, 18, 14, 11, 8, 5, 3, 1, 0], slider = $('#days');
+const wait = () => {
+  const i = +slider.value, n = LEFT[i], fr = lang === 'fr';
+  const says = n > 1 ? (fr ? `Les vacances sont dans ${n} jours` : `The holidays are in ${n} days`) : n ? (fr ? 'Les vacances sont demain' : 'The holidays are tomorrow') : fr ? 'Les vacances, c’est aujourd’hui' : 'The holidays are today';
+  $('#when').textContent = says;
+  slider.setAttribute('aria-valuetext', says);
+  $('#sky').style.setProperty('--i', i);
+  $('#sky').style.setProperty('--p', i / 10);
+};
+slider.addEventListener('input', () => { clearInterval(playing); wait(); });
+let playing = 0;
+// Time goes by on its own at first, to show what the pictures do.
+const play = () => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { slider.value = 7; return wait(); }
+  playing = setInterval(() => { slider.value = +slider.value + 1; wait(); if (+slider.value >= 7) clearInterval(playing); }, 260);
+};
+
+// ---- One day, four ways to say it
 
 // Dates are whole days, in UTC so that summer time does not matter. The rules are those of the app (Reading.kt).
 const DAY = 864e5, now = new Date(), today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
@@ -137,7 +193,7 @@ const rounded = (a, b) => {
   const part = days(plus(a, n * size), b) / days(plus(a, n * size), plus(a, (n + 1) * size));
   if (!part) return amount(n, unit);
   if (part < .25) return `${fr ? 'Plus de' : 'Over'} ${amount(n, unit)}`;
-  if (part < .75) return fr ? `${amount(n, unit)} et demi` : `${n}½\u00A0${NAMES.en[unit][1]}`;
+  if (part < .75) return `${n}${fr ? ',5' : '.5'}\u00A0${fr ? amount(n, unit).split('\u00A0').at(-1) : NAMES.en[unit][1]}`;
   return `${fr ? 'Presque' : 'Almost'} ${unit === 'm' && n === 11 ? amount(1, 'y') : amount(n + 1, unit)}`;
 };
 const draw = () => {
@@ -147,10 +203,10 @@ const draw = () => {
   if (plus(start, n * 12) < today) n++;
   const left = days(today, plus(start, n * 12)), years = amount(n, 'y');
   const said = [
-    left ? [amount(left, 'd'), `${fr ? 'avant' : 'until'} ${years} ${words}`] : [years, `${words ? words + ', ' : ''}${fr ? 'aujourd’hui\u00A0!' : 'today!'}`],
-    [rounded(start, today), words], [full(start, today), words], [amount(days(start, today), 'd'), words],
+    left ? `${amount(left, 'd')} ${fr ? 'avant' : 'until'} ${years} ${words}` : `${years} ${words}, ${fr ? 'aujourd’hui\u00A0!' : 'today!'}`,
+    `${rounded(start, today)} ${words}`, `${full(start, today)} ${words}`, `${amount(days(start, today), 'd')} ${words}`,
   ];
-  all('.face').forEach((f, i) => { f.children[0].textContent = said[i][0]; f.children[1].textContent = said[i][1]; });
+  all('#said b').forEach((b, i) => { b.textContent = said[i].replace(/ ,/, ',').trim(); });
 };
 const show = l => {
   document.documentElement.lang = lang = l;
@@ -158,6 +214,7 @@ const show = l => {
   I.forEach(([e, src, alt, frSrc, frAlt]) => { e.src = l === 'fr' ? frSrc : src; e.alt = l === 'fr' ? frAlt : alt; });
   all('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
   if (!touched) $('#words').value = WORDS[l];
+  wait();
   draw();
 };
 $('#date').max = today.toISOString().slice(0, 10);
@@ -166,6 +223,7 @@ $('#date').addEventListener('input', draw);
 $('#words').addEventListener('input', () => { touched = true; draw(); });
 all('[data-l]').forEach(b => b.addEventListener('click', () => show(b.dataset.l)));
 show(/^fr/i.test(navigator.language) ? 'fr' : 'en');
+addEventListener('load', play);
 }
 </script>
 </body>
