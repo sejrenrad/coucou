@@ -52,13 +52,13 @@ object DotMatrix : Art {
 
     override fun draw(pen: Pen, face: Face, set: Int) = with(pen) {
         val (panel, off, on, last) = sets[set]
-        val margin = (15 * u).coerceIn(11f, 34f)
+        val margin = (15 * u).coerceIn(edge, 34f)
         val words = fonts.figtree(600)
         val size = small * 1.04f
         // In a low widget, the words go beside the lights.
         val beside = h < 75 && w > 200
         val long = if (beside) w * .45f else w - 2 * margin
-        val block = fit(face.sentences, words, size, if (beside) w - long - 3 * margin else long, if (beside) 3 else if (wide && h < 140) 1 else 2)
+        val block = fit(face.sentences, words, size, if (beside) w - long - 3 * margin else long, if (beside || tiny && !wide) 3 else if (wide && h < 140) 1 else 2)
         val above = if (face.before.isEmpty()) 0f else size * 1.35f
         val high = h - 2 * margin - above - if (beside) 0f else block.height + margin * .5f
         val number = lights(face.number)

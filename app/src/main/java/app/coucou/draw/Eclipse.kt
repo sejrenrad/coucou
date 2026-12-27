@@ -29,7 +29,7 @@ object Eclipse : Art {
             number = fonts.outfit(500, -.045f), unit = fonts.outfit(500), words = fonts.figtree(600), size = size, unitPart = .34f,
         )
 
-        val margin = (15 * u).coerceIn(11f, 34f)
+        val margin = (15 * u).coerceIn(edge, 34f)
         val away = 1 - face.progress
         canvas.drawColor(back)
         val texts = if (bare) {

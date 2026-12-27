@@ -21,7 +21,7 @@ object Beads : Art {
 
     override fun draw(pen: Pen, face: Face, set: Int) = with(pen) {
         val (back, coming, gone, today) = sets[set]
-        val margin = (16 * u).coerceIn(11f, 36f)
+        val margin = (16 * u).coerceIn(edge, 36f)
         val left = if (wide) w * .52f else margin
         val texts = stack(
             face, margin, h - margin + 1, if (wide && !bare) left - margin * 1.9f else w - 2 * margin, if (wide) margin * .8f else h * .3f, gone,

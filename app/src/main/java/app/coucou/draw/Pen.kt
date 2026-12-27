@@ -44,6 +44,9 @@ open class Pen(val canvas: Canvas, val w: Float, val h: Float, val fonts: Fonts,
     /** There is only room for the words, without a picture beside them. */
     val bare = wide && (w < 130 || h < 75 && w < 200)
 
+    /** The least space around the words. */
+    val edge = if (w < 70) 7f else 10f
+
     /** The most lines that the words can take without making the number too small. */
     val most = if (h < 75 || !wide && !tiny) 2 else 3
 
@@ -147,6 +150,8 @@ open class Pen(val canvas: Canvas, val w: Float, val h: Float, val fonts: Fonts,
         val label = unit.ink(face.unit)
         val deep = number.depth(face.number)
         val gap = small * .3f
+        // A 1 is so thin that the same space beside it looks smaller.
+        val space = if (face.number.endsWith('1')) .25f else .16f
         val beforeSize = if (face.before.isEmpty()) 0f else small
         fun plan(texts: List<String>, beside: Float): Pair<Block, Float> {
             val block = fit(texts, words, small, width, most)
@@ -154,7 +159,7 @@ open class Pen(val canvas: Canvas, val w: Float, val h: Float, val fonts: Fonts,
             return block to minOf(size, room / (deep - body.top), width / (body.width() + beside))
         }
         val together = plan(face.sentences, 0f)
-        val beside = plan(face.captions, GAP + label.width() * unitPart)
+        val beside = plan(face.captions, space + label.width() * unitPart)
         val apart = face.unit.isNotEmpty() && beside.second * unitPart >= 11 && beside.second >= together.second * .8f
         val (block, big) = if (apart) beside else together
         val base = bottom - block.height - gap - deep * big
@@ -162,7 +167,7 @@ open class Pen(val canvas: Canvas, val w: Float, val h: Float, val fonts: Fonts,
         return Texts(roof - beforeSize * 1.3f) {
             block(block, x, bottom - block.height, words, color)
             text(face.number, x - body.left * big + small * .05f, base, big, number, color)
-            if (apart) text(face.unit, x + (body.width() + GAP) * big - label.left * big * unitPart, base, big * unitPart, unit, color)
+            if (apart) text(face.unit, x + (body.width() + space) * big - label.left * big * unitPart, base, big * unitPart, unit, color)
             text(face.before, x, roof - beforeSize * .45f, beforeSize, unit, color)
         }
     }
@@ -190,9 +195,6 @@ open class Pen(val canvas: Canvas, val w: Float, val h: Float, val fonts: Fonts,
     }
 
     private companion object {
-        /** Between a number and its unit, compared with the size of the number. */
-        const val GAP = .16f
-
         val GRAIN: Bitmap by lazy {
             val dice = Dice(7)
             val pixels = IntArray(160 * 160) {

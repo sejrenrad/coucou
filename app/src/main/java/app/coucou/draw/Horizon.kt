@@ -53,7 +53,7 @@ object Horizon : Art {
         val scene = scenes[set]
         val letters = scene.letters
         val k = min(w / 176, h / 190).coerceIn(.5f, 2.4f)
-        val margin = (15 * min(w / 176, h / (if (wide) 110 else 200))).coerceIn(11f, 34f)
+        val margin = (15 * min(w / 176, h / (if (wide) 110 else 200))).coerceIn(edge, 34f)
         val number = fonts.youngSerif
         val words = fonts.figtree(700)
         val sun = (15 * k).coerceIn(8f, 30f)
@@ -87,8 +87,13 @@ object Horizon : Art {
         )
         canvas.drawCircle(sunX, sunY, sun, ink(scene.sun))
         scene.land(this, Place(k, Dice(face.seed * 7 + set), sunX, written.apply { inset(-4f, -2f) }))
-        // In a wide widget the words are over the land: a mist comes from the left.
-        if (wide) canvas.drawPaint(ink(linear(0f, 0f, w, 0f, 0f to middle.fade(.86f), .5f to middle.fade(.66f), .82f to middle.fade(0f))))
+        // A mist behind the words that are over the land: from the left in a wide widget, across the others.
+        val mist = if (letters == Color.WHITE) mix(top, middle, .5f) else middle
+        val foot = (written.bottom + 2) / h
+        if (wide) canvas.drawPaint(ink(linear(0f, 0f, w, 0f, 0f to mist.fade(.86f), .5f to mist.fade(.7f), .82f to mist.fade(0f))))
+        else if (foot > scene.ground - .14f) canvas.drawPaint(
+            ink(linear(0f, 0f, 0f, h, floor / h - .12f to mist.fade(0f), floor / h to mist.fade(.6f), foot to mist.fade(.86f), foot + .16f to mist.fade(0f))),
+        )
         grain(.16f)
         text(face.before, margin, margin + beforeSize * .8f, beforeSize, words, letters)
         text(face.number, margin - body.left * size, roof - body.top * size, size, number, letters)

@@ -129,8 +129,9 @@ class PicturesTest {
 
     @Test fun `the words can be read on every set of colours`() {
         val problems = mutableListOf<String>()
-        val face = Samples.faces("en").getValue("cat")
-        for (style in Style.entries) for (set in 0 until SETS) for ((w, h) in listOf(sizes[0], sizes[2], sizes[4])) for (progress in listOf(0f, .35f, .7f, 1f)) {
+        val faces = Samples.faces("en").filterKeys { it in listOf("cat", "wedding") }.values
+        // Those who choose Line see whether their wallpaper is dark or light.
+        for (style in Style.entries - Style.LINE) for (set in 0 until SETS) for ((w, h) in listOf(sizes[0], sizes[2], sizes[4])) for (progress in listOf(0f, .35f, .7f, 1f)) for (face in faces) {
             val (pen, picture) = proof(style, set, face.copy(progress = progress), w, h, silent = true)
             for (t in pen.texts) {
                 val box = RectF(t.box)

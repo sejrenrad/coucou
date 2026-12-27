@@ -37,7 +37,7 @@ object Mosaic : Art {
         val palette = sets[set]
         val light = palette[0]
         val back = palette[4]
-        val margin = (14 * u).coerceIn(10f, 32f)
+        val margin = (14 * u).coerceIn(edge, 32f)
         fun written(width: Float, top: Float) = stack(
             face, margin, h - margin + 1, width, top, light,
             number = fonts.jost(600, -.04f), unit = fonts.jost(500), words = fonts.jost(500),

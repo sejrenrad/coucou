@@ -12,9 +12,9 @@ object Bloom : Art {
     // Shape, heart, letters.
     private val sets = listOf(
         colors(0xFFC61A, 0xFFDF73, 0x472900),
-        colors(0x0E6B4A, 0x1C8F66, 0xF2FFE6),
+        colors(0x0B5C40, 0x17805B, 0xF2FFE6),
         colors(0xFF6B47, 0xFF9476, 0x430C03),
-        colors(0x3654F4, 0x5F7CFF, 0xFFFFFF),
+        colors(0x2340D9, 0x4765F9, 0xFFFFFF),
         colors(0xB4DE55, 0xD0F085, 0x1C3604),
         colors(0xEF97D0, 0xFBC3E6, 0x4A0838),
     )

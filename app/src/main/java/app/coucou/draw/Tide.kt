@@ -19,15 +19,16 @@ object Tide : Art {
     override fun draw(pen: Pen, face: Face, set: Int) = with(pen) {
         val (dry, wet) = sets[set]
         val flat = w / h > 2.4f || h < 75
-        val margin = (13 * u).coerceIn(10f, 30f)
+        val margin = (13 * u).coerceIn(edge, 30f)
         val words = fonts.anybody(95, 700)
         val size = small * 1.1f
-        val side = if (!flat) 0f else if (w < 150) w * .47f else w * .38f
-        val block = fit(face.sentences, words, size, if (flat) side - margin else w - 2 * margin, if (flat) 4 else 3, 1.16f)
-        val above = if (face.before.isEmpty()) 0f else size * 1.25f
-        val floor = h - margin - if (flat) 0f else block.height + margin * .55f
-        val room = floor - margin - above
+        val side = if (!flat) 0f else if (w < 150) w * .45f else w * .38f
+        val lines = if (flat) ((h - margin) / (size * STEP)).toInt().coerceIn(1, 4) else 3
+        val block = fit(face.sentences, words, size, if (flat) side - margin else w - 2 * margin, lines, STEP)
         val long = w - 2 * margin - side
+        val beforeSize = if (face.before.isEmpty()) 0f else min(size, long / words.width(face.before))
+        val floor = h - margin - if (flat) 0f else block.height + margin * .55f
+        val room = floor - margin - beforeSize * 1.25f
 
         // The number fills its box: with wider letters first, then with taller ones.
         fun font(step: Int) = fonts.anybody(50 + 5 * step, 900, .03f)
@@ -49,7 +50,7 @@ object Tide : Art {
             canvas.save()
             canvas.clipRect(0f, from, w, to)
             canvas.drawColor(back)
-            text(face.before, margin, floor - body.height() * big * taller - size * .4f, size, words, letters)
+            text(face.before, margin, floor - body.height() * big * taller - beforeSize * .4f, beforeSize, words, letters)
             block(block, if (flat) w - side else margin, blockTop, words, letters)
             canvas.translate(margin, floor)
             canvas.scale(wider, taller)
@@ -57,14 +58,17 @@ object Tide : Art {
             canvas.restore()
         }
         // The small letters could not be read with the tide across them: it stops between two lines.
-        val beforeTop = floor - body.height() * big * taller - size * 1.2f
-        val lines = List(block.lines.size) { blockTop + block.size * (block.step * it + .1f) to blockTop + block.size * (block.step * (it + 1) + .1f) } +
-            listOfNotNull(if (face.before.isEmpty()) null else beforeTop to beforeTop + size * 1.1f)
+        val beforeTop = floor - body.height() * big * taller - beforeSize * 1.2f
+        val written = List(block.lines.size) { blockTop + block.size * (block.step * it + .1f) to blockTop + block.size * (block.step * (it + 1) + .1f) } +
+            listOf(beforeTop to beforeTop + beforeSize * 1.1f)
         val level = if (face.progress >= 1) 0f else (h * (1 - face.progress)).coerceIn(5f, h - 5).let { level ->
-            lines.find { level > it.first && level < it.second }?.let { if (level - it.first < it.second - level) it.first else it.second } ?: level
+            written.find { level > it.first && level < it.second }?.let { if (level - it.first < it.second - level) it.first else it.second } ?: level
         }
         layer(0f, level, dry, wet)
         layer(level, h, wet, dry)
         corners()
     }
+
+    /** Between two lines of words, compared with the size of the letters. */
+    private const val STEP = 1.16f
 }

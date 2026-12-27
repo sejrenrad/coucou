@@ -20,7 +20,7 @@ object Halo : Art {
 
     override fun draw(pen: Pen, face: Face, set: Int) = with(pen) {
         val (outside, ring, middle, heart, letters) = sets[set]
-        val margin = (14 * u).coerceIn(10f, 34f)
+        val margin = (14 * u).coerceIn(edge, 34f)
         val unitSize = if (face.unit.isEmpty()) 0f else (24 * u).coerceIn(13f, 40f)
         val beforeSize = if (face.before.isEmpty()) 0f else (20 * u).coerceIn(12f, 34f)
         val words = fonts.figtree(600)
@@ -54,6 +54,7 @@ object Halo : Art {
             val top = margin * 1.1f + beforeSize * 1.3f
             val bottom = low - unitSize * 1.15f
             size = minOf((w - 2 * margin) / body.width(), (bottom - top) / body.height(), 150 * u)
+            veil = min(.62f, (low - unitSize * 2) / h) to min(1f, (low + block.height) / h)
             x = w / 2
             y = (top + bottom) / 2
             write = {
