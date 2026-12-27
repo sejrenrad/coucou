@@ -17,12 +17,13 @@ from PIL import Image, ImageStat
 ROOT = Path(__file__).parent.parent
 OUT, DEBUG = ROOT / "screenshots", ROOT / "screenshots-debug"
 APP = "app.coucou"
+LAUNCHER = "com.google.android.apps.nexuslauncher"
 
 # What the script looks for, in each language.
 TEXTS = {
-    "en": dict(locale="en-US", wedding="1 day until 20 years of marriage", late="20 years of marriage, today!", last="until the concert",
+    "en": dict(locale="en-US", wedding="1 day until 20 years of marriage", late="20 years of marriage, today!", last="until summer",
                empty="What are you counting?", pin="Put on home screen", settings="Settings", date="Start date", words="Words after the number"),
-    "fr": dict(locale="fr-FR", wedding="1 jour avant 20 ans de mariage", late="20 ans de mariage, aujourd’hui !", last="avant le concert",
+    "fr": dict(locale="fr-FR", wedding="1 jour avant 20 ans de mariage", late="20 ans de mariage, aujourd’hui !", last="avant l’été",
                empty="Que voulez-vous compter ?", pin="Mettre sur l’accueil", settings="Réglages", date="Date de départ", words="Les mots après le nombre"),
 }
 
@@ -45,8 +46,20 @@ def demo(lang):
         counter("smoking", "BEADS", 0, "SINCE", ago(days=212), ("without smoking", "sans fumer")),
         counter("cat", "ECLIPSE", 0, "SINCE", ago(years=3, days=215), ("with Olive the cat", "avec Olive le chat"), writing="FULL"),
         counter("guitar", "BLOOM", 0, "SINCE", ago(years=1, days=340), ("of guitar", "de guitare"), writing="ROUNDED"),
+        counter("marathon", "DIAL", 3, "UNTIL", today + timedelta(days=12), ("the marathon", "le marathon"), begun=ago(days=48)),
         counter("concert", "MATRIX", 0, "UNTIL", today + timedelta(days=26), ("the concert", "le concert"), begun=ago(days=40)),
+        counter("summer", "LINE", 1, "UNTIL", date(2020, 6, 21), ("summer", "l’été"), yearly=True),
     ]
+
+
+# The home screen has 4 × 5 cells. For each widget: its page, its column, its row, its width and its height.
+PLACES = {
+    "holidays": (1, 0, 0, 4, 2),
+    "wedding": (1, 0, 2, 2, 2), "house": (1, 2, 2, 2, 2),
+    "christmas": (1, 0, 4, 2, 1), "marathon": (1, 2, 4, 1, 1), "guitar": (1, 3, 4, 1, 1),
+    "smoking": (2, 0, 0, 2, 2), "cat": (2, 2, 0, 2, 2),
+    "concert": (2, 0, 2, 2, 2), "summer": (2, 2, 2, 2, 2),
+}
 
 
 def adb(*args, data=None, check=True):
@@ -206,6 +219,19 @@ def editor(lang):
     save(lang, "editor")
 
 
+def arrange():
+    """Gives the widgets their places and their sizes. The launcher keeps them in a database, and reads it when it starts."""
+    shown = re.findall(r'name="(\d+)">(\w+)<', shell(f"run-as {APP} cat shared_prefs/widgets.xml"))
+    orders = "".join("update favorites set screen={},cellX={},cellY={},spanX={},spanY={} where appWidgetId={};".format(*PLACES[c], id) for id, c in shown)
+    # One database for each grid that the launcher knows. Only the one in use has the widgets.
+    for base in shell(f"ls /data/data/{LAUNCHER}/databases/launcher*.db").split():
+        shell(f'sqlite3 {base} "{orders}"')
+    shell(f"am force-stop {LAUNCHER}")
+    home()
+    time.sleep(6)
+    settled(30)
+
+
 def widgets(lang):
     """Places the widgets with the button of the app."""
     counters = demo(lang)
@@ -223,6 +249,7 @@ def widgets(lang):
         tap(add)
         placed.add(c["id"])
         time.sleep(3)
+    arrange()
     widgets_page(TEXTS[lang]["wedding"])
     save(lang, "home")
     widgets_page(TEXTS[lang]["last"])
@@ -255,9 +282,6 @@ def language(lang):
 
 def midnight(lang):
     """The day changes while the phone shows its home screen: the widget must follow by itself."""
-    adb("root", check=False)
-    time.sleep(3)
-    adb("wait-for-device")
     shell("settings put global auto_time 0")
     widgets_page(TEXTS[lang]["wedding"])
     shell(f"date {date.today():%m%d}2359{date.today():%Y}.40")
@@ -326,6 +350,10 @@ def cells(lang):
 
 
 def prepare(apk):
+    # To change the clock, and the places of the widgets.
+    adb("root")
+    time.sleep(3)
+    adb("wait-for-device")
     adb("install", "-r", "-g", apk)
     for s in ("global hide_error_dialogs 1", "secure immersive_mode_confirmations confirmed", "global window_animation_scale 0", "global transition_animation_scale 0",
               "global animator_duration_scale 0", "global sysui_demo_allowed 1"):
