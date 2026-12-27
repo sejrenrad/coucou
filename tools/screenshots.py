@@ -167,8 +167,10 @@ def start(counter=None):
 
 
 def home():
-    shell("input keyevent KEYCODE_HOME")
-    time.sleep(1.5)
+    """The first press leaves the app, the second one goes to the first page."""
+    for _ in range(2):
+        shell("input keyevent KEYCODE_HOME")
+        time.sleep(1.5)
 
 
 def turn():
@@ -395,7 +397,5 @@ if __name__ == "__main__":
                 write(DEBUG / f"{name}.txt", shell("uiautomator dump /sdcard/ui.xml; cat /sdcard/ui.xml; logcat -d -t 400", check=False))
         else:
             failed.append(f"{scene.__name__} ({lang})")
-    # EXPLORE: how the launcher files its widgets, to place them in several sizes later.
-    write(DEBUG / "launcher.txt", shell("which sqlite3; for d in /data/data/*launcher*/databases; do ls -la $d; for f in $d/launcher*.db; do echo $f; sqlite3 $f '.schema favorites'; sqlite3 -header $f 'select _id,title,container,screen,cellX,cellY,spanX,spanY,itemType,appWidgetId,appWidgetProvider from favorites'; done; done; dumpsys appwidget | head -120", check=False))
     if failed:
         sys.exit("Failed: " + ", ".join(failed))
