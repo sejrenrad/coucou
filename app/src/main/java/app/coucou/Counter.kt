@@ -1,8 +1,11 @@
 package app.coucou
 
 import androidx.annotation.StringRes
+import app.coucou.draw.SETS
+import app.coucou.draw.Style
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 // The names of these enums are saved on the phone: renaming one loses the counters that use it.
@@ -12,7 +15,7 @@ enum class Kind { UNTIL, SINCE, MILESTONE }
 /** How a length of time is written: 7304 days, 19 years 11 months and 30 days, or almost 20 years. */
 enum class Writing { DAYS, FULL, ROUNDED }
 
-enum class Measure { DAY, MONTH, YEAR }
+enum class Measure(val chrono: ChronoUnit) { DAY(ChronoUnit.DAYS), MONTH(ChronoUnit.MONTHS), YEAR(ChronoUnit.YEARS) }
 
 /** The milestones to wait for: one every [every] units. */
 enum class Step(val every: Int, val unit: Measure, @StringRes val label: Int) {
@@ -22,17 +25,6 @@ enum class Step(val every: Int, val unit: Measure, @StringRes val label: Int) {
     MONTH(1, Measure.MONTH, R.string.step_month),
     DAYS_100(100, Measure.DAY, R.string.step_days_100),
     DAYS_1000(1000, Measure.DAY, R.string.step_days_1000),
-}
-
-enum class Tint(val back: Int, val text: Int, @StringRes val label: Int) {
-    COWSLIP(0xFFF6C945.toInt(), 0xFF2E2503.toInt(), R.string.tint_cowslip),
-    LEAF(0xFF2C5A45.toInt(), 0xFFF1F7EF.toInt(), R.string.tint_leaf),
-    SKY(0xFFBFDDEA.toInt(), 0xFF10303D.toInt(), R.string.tint_sky),
-    ROSE(0xFFF3BFC0.toInt(), 0xFF47161D.toInt(), R.string.tint_rose),
-    BRICK(0xFFA9412B.toInt(), 0xFFFFF3EC.toInt(), R.string.tint_brick),
-    LILAC(0xFFD2C7EE.toInt(), 0xFF2A1F47.toInt(), R.string.tint_lilac),
-    CREAM(0xFFFBF5E6.toInt(), 0xFF2D2A20.toInt(), R.string.tint_cream),
-    NIGHT(0xFF20262E.toInt(), 0xFFEEF1F4.toInt(), R.string.tint_night),
 }
 
 /**
@@ -52,7 +44,26 @@ data class Counter(
     /** Only for [Kind.MILESTONE]. */
     val step: Step = Step.YEAR,
     val writing: Writing = Writing.DAYS,
-    val tint: Tint = Tint.COWSLIP,
+    /** Only for [Kind.UNTIL]: the day when the wait began, for the styles that show how much of it is over. */
+    val from: Long = day,
+    val style: Style = Style.HORIZON,
+    /** The number of the set of colours, among those of the style. */
+    val colors: Int = 0,
 ) {
     val date: LocalDate get() = LocalDate.ofEpochDay(day)
+
+    /** Counts to or from another day. The wait begins today. */
+    fun on(day: LocalDate, today: LocalDate) = copy(day = day.toEpochDay(), from = today.toEpochDay())
+}
+
+/** A new counter, with a date that already gives something to look at. Each one takes the next style, so that no two are alike. */
+fun newCounter(kind: Kind, today: LocalDate, others: Int): Counter {
+    val january = today.withDayOfYear(1)
+    return Counter(
+        kind = kind,
+        day = (if (kind == Kind.UNTIL) january.plusYears(1) else january).toEpochDay(),
+        from = today.toEpochDay(),
+        style = Style.entries[others % Style.entries.size],
+        colors = others % SETS,
+    )
 }

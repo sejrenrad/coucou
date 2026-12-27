@@ -5,11 +5,12 @@
     <string name="widget_name">Counter</string>
     <string name="widget_description">Counts the days until a date, or since one</string>
     <string name="widget_empty">Tap to choose a counter</string>
-    <string name="preview_big">12\u00A0days</string>
-    <string name="preview_small">until the holidays</string>
+    <string name="preview_words">days until the holidays</string>
 
     <!-- What the widgets say -->
     <string name="today">Today</string>
+    <!-- In place of the number, on the day of a countdown -->
+    <string name="the_day">Today</string>
     <string name="until">until %s</string>
     <string name="since">since %s</string>
     <string name="until_date">until %s</string>
@@ -17,27 +18,26 @@
     <string name="milestone_today">today!</string>
     <string name="milestone_today_named">%s, today!</string>
     <string name="and">%1$s and\u00A0%2$s</string>
-    <string name="over">over %s</string>
-    <string name="almost">almost %s</string>
+    <string name="and_one">and\u00A0%s</string>
+    <!-- Before a rounded number -->
+    <string name="over">over</string>
+    <string name="almost">almost</string>
 
     <!-- The app -->
     <string name="new_counter">New counter</string>
-    <string name="edit_counter">Counter</string>
     <string name="choose_counter">What should this widget show?</string>
     <string name="empty_title">What are you counting?</string>
     <string name="empty_text">Make a counter, then put it on your home screen. You can have as many as you like.</string>
     <string name="kind_until">Until a date</string>
-    <string name="kind_until_example">12 days until the holidays</string>
     <string name="kind_since">Since a date</string>
-    <string name="kind_since_example">8 years in this house</string>
     <string name="kind_milestone">Next milestone</string>
-    <string name="kind_milestone_example">1 day until 20 years of marriage</string>
     <string name="date">Date</string>
     <string name="date_start">Start date</string>
     <string name="words_until">What are you waiting for?</string>
     <string name="words_until_hint">the holidays</string>
     <string name="words_since">Words after the number</string>
     <string name="words_since_hint">of marriage</string>
+    <string name="sample_since">in this house</string>
     <string name="words_since_help">For example: of marriage, in this house, without smoking</string>
     <string name="yearly">Every year</string>
     <string name="yearly_help">Starts again after the day, like Christmas or a birthday</string>
@@ -52,15 +52,18 @@
     <string name="writing_days">In days</string>
     <string name="writing_full">In full</string>
     <string name="writing_rounded">Rounded</string>
-    <string name="color">Colour</string>
-    <string name="tint_cowslip">Cowslip yellow</string>
-    <string name="tint_leaf">Leaf green</string>
-    <string name="tint_sky">Sky blue</string>
-    <string name="tint_rose">Rose</string>
-    <string name="tint_brick">Brick red</string>
-    <string name="tint_lilac">Lilac</string>
-    <string name="tint_cream">Cream</string>
-    <string name="tint_night">Night</string>
+    <string name="style_horizon">Horizon</string>
+    <string name="style_halo">Halo</string>
+    <string name="style_mosaic">Mosaic</string>
+    <string name="style_tide">Tide</string>
+    <string name="style_beads">Beads</string>
+    <string name="style_eclipse">Eclipse</string>
+    <string name="style_dial">Dial</string>
+    <string name="style_matrix">Matrix</string>
+    <string name="style_bloom">Bloom</string>
+    <string name="style_line">Line</string>
+    <!-- Read aloud: which set of colours, out of how many -->
+    <string name="colors">Colours %1$d of %2$d</string>
     <string name="save">Save</string>
     <string name="use">Use this counter</string>
     <string name="pin">Put on home screen</string>
@@ -76,6 +79,7 @@
     <string name="change_language">Change the language</string>
     <string name="website">Website</string>
     <string name="version">Version %s</string>
+    <string name="fonts">Typefaces: Anybody, Figtree, Gabarito, Instrument Serif, Jost, Outfit and Young Serif, under the SIL Open Font License</string>
 
     <plurals name="days">
         <item quantity="one">day</item>
@@ -89,12 +93,6 @@
         <item quantity="one">year</item>
         <item quantity="other">years</item>
     </plurals>
-    <plurals name="months_half">
-        <item quantity="one">%s½\u00A0months</item>
-        <item quantity="other">%s½\u00A0months</item>
-    </plurals>
-    <plurals name="years_half">
-        <item quantity="one">%s½\u00A0years</item>
-        <item quantity="other">%s½\u00A0years</item>
-    </plurals>
+    <!-- "1.5 years": which plural follows one and a half -->
+    <integer name="one_and_a_half">2</integer>
 </resources>

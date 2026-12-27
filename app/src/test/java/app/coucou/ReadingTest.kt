@@ -88,6 +88,58 @@ class ReadingTest {
         assertEquals(Span(20, Measure.YEAR, Nuance.ALMOST), r("2006-12-27", "2026-12-26"))
     }
 
+    @Test fun `the same day, before or after today`() {
+        val today = d("2026-12-26")
+        assertEquals(d("2026-06-14"), lastYearly(d("2027-06-14"), today))
+        assertEquals(d("2025-12-31"), lastYearly(d("2026-12-31"), today))
+        assertEquals(d("2027-01-01"), nextYearly(d("1990-01-01"), today))
+        for (date in listOf(today, d("2020-02-29"))) assertEquals(date, lastYearly(date, today))
+    }
+
+    @Test fun `how much of the wait is over`() {
+        fun of(c: Counter, today: String) = c.progress(d(today))
+        // From the day the countdown was made.
+        val once = until("2026-12-31").copy(from = d("2026-12-21").toEpochDay())
+        assertEquals(Progress(0f, 10), of(once, "2026-12-21"))
+        assertEquals(Progress(.5f, 10), of(once, "2026-12-26"))
+        assertEquals(Progress(1f, 10), of(once, "2026-12-31"))
+        // Then the days since, over a year.
+        assertEquals(Progress(1f / 365, 365), of(once, "2027-01-01"))
+        // From one Christmas to the next.
+        val christmas = until("2020-12-25", yearly = true)
+        assertEquals(Progress(1f, 365), of(christmas, "2026-12-25"))
+        assertEquals(Progress(1f / 365, 365), of(christmas, "2026-12-26"))
+        // From one anniversary to the next.
+        val since = Counter(kind = Kind.SINCE, day = d("2020-03-01").toEpochDay())
+        assertEquals(Progress(0f, 365), of(since, "2020-03-01"))
+        assertEquals(Progress(1f, 365), of(since, "2026-03-01"))
+        assertEquals(Progress(1f / 365, 365), of(since, "2026-03-02"))
+        // From one milestone to the next.
+        val fives = milestone("2006-12-27", Step.YEARS_5)
+        assertEquals(Progress(1f, 1826), of(fives, "2026-12-27"))
+        assertEquals(Progress(1f / 1826, 1826), of(fives, "2026-12-28"))
+    }
+
+    @Test fun `progress always goes from 0 to 1, and ends on the day`() {
+        for (kind in Kind.entries) for (yearly in listOf(false, true)) for (i in 0L..1200L) {
+            val today = d("2024-02-29").plusDays(i)
+            val counter = Counter(kind = kind, day = d("2026-02-28").toEpochDay(), yearly = yearly, from = d("2025-01-01").toEpochDay())
+            val (part, days) = counter.progress(today)
+            assert(part in 0f..1f && days >= 1) { "$kind on $today: $part of $days" }
+            val now = counter.read(today)
+            if (now is Reading.Today || now is Reading.MilestoneToday) assertEquals(1f, part)
+            if (now is Reading.Until || now is Reading.UntilMilestone) assert(part < 1) { "$kind on $today is already over" }
+        }
+    }
+
+    @Test fun `a new counter already shows something`() {
+        val today = d("2026-12-26")
+        assertEquals(Reading.Until(days(6), d("2027-01-01")), newCounter(Kind.UNTIL, today, 0).read(today))
+        assertEquals(Reading.Since(days(359), d("2026-01-01")), newCounter(Kind.SINCE, today, 1).read(today))
+        assertEquals(Reading.UntilMilestone(days(6), Span(1, Measure.YEAR)), newCounter(Kind.MILESTONE, today, 2).read(today))
+        assertEquals(Reading.Until(days(365), d("2028-01-01")), newCounter(Kind.UNTIL, d("2027-01-01"), 3).read(d("2027-01-01")))
+    }
+
     @Test fun `a start date in the future counts as today`() {
         val c = Counter(kind = Kind.SINCE, day = d("2026-05-05").toEpochDay())
         assertEquals(Reading.Since(days(0), d("2026-05-05")), c.read(d("2026-05-01")))

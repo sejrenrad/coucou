@@ -3,8 +3,10 @@ package app.coucou
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
@@ -13,6 +15,7 @@ import androidx.compose.runtime.setValue
 import app.coucou.ui.App
 import app.coucou.ui.CoucouTheme
 import java.time.LocalDate
+import kotlin.concurrent.thread
 
 class MainActivity : ComponentActivity() {
     private var today by mutableStateOf(LocalDate.now())
@@ -22,7 +25,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        overWallpaper()
         if (savedInstanceState == null) tapped = intent.getStringExtra(CounterWidget.COUNTER)
         setContent {
             CoucouTheme { App(today, tapped, onOpened = { tapped = null }) }
@@ -37,7 +40,8 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         today = LocalDate.now()
-        CounterWidget.refreshAll(this)
+        // Drawing many widgets takes a moment.
+        thread { CounterWidget.refreshAll(applicationContext) }
     }
 }
 
@@ -46,7 +50,7 @@ class SetupActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        overWallpaper()
         val widget = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         if (widget == AppWidgetManager.INVALID_APPWIDGET_ID) return finish()
         val store = Store(this)
@@ -65,3 +69,6 @@ class SetupActivity : ComponentActivity() {
         }
     }
 }
+
+/** The top of the app is a darkened wallpaper: the clock and the icons of the status bar are always white. */
+private fun ComponentActivity.overWallpaper() = enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))

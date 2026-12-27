@@ -5,11 +5,12 @@
     <string name="widget_name">Compteur</string>
     <string name="widget_description">Compte les jours avant une date, ou depuis une date</string>
     <string name="widget_empty">Touchez pour choisir un compteur</string>
-    <string name="preview_big">12\u00A0jours</string>
-    <string name="preview_small">avant les vacances</string>
+    <string name="preview_words">jours avant les vacances</string>
 
     <!-- What the widgets say -->
     <string name="today">Aujourd’hui</string>
+    <!-- In place of the number, on the day of a countdown -->
+    <string name="the_day">Jour\u00A0J</string>
     <string name="until">avant %s</string>
     <string name="since">depuis %s</string>
     <string name="until_date">avant le %s</string>
@@ -17,27 +18,26 @@
     <string name="milestone_today">aujourd’hui\u00A0!</string>
     <string name="milestone_today_named">%s, aujourd’hui\u00A0!</string>
     <string name="and">%1$s et\u00A0%2$s</string>
-    <string name="over">plus de %s</string>
-    <string name="almost">presque %s</string>
+    <string name="and_one">et\u00A0%s</string>
+    <!-- Before a rounded number -->
+    <string name="over">plus de</string>
+    <string name="almost">presque</string>
 
     <!-- The app -->
     <string name="new_counter">Nouveau compteur</string>
-    <string name="edit_counter">Compteur</string>
     <string name="choose_counter">Que doit montrer ce widget\u00A0?</string>
     <string name="empty_title">Que voulez-vous compter\u00A0?</string>
     <string name="empty_text">Créez un compteur, puis posez-le sur votre écran d’accueil. Vous pouvez en avoir autant que vous voulez.</string>
     <string name="kind_until">Jusqu’à une date</string>
-    <string name="kind_until_example">12 jours avant les vacances</string>
     <string name="kind_since">Depuis une date</string>
-    <string name="kind_since_example">8 ans dans cette maison</string>
     <string name="kind_milestone">Prochain cap</string>
-    <string name="kind_milestone_example">1 jour avant 20 ans de mariage</string>
     <string name="date">Date</string>
     <string name="date_start">Date de départ</string>
     <string name="words_until">Qu’attendez-vous\u00A0?</string>
     <string name="words_until_hint">les vacances</string>
     <string name="words_since">Les mots après le nombre</string>
     <string name="words_since_hint">de mariage</string>
+    <string name="sample_since">dans cette maison</string>
     <string name="words_since_help">Par exemple\u00A0: de mariage, dans cette maison, sans fumer</string>
     <string name="yearly">Tous les ans</string>
     <string name="yearly_help">Recommence après le jour J, comme Noël ou un anniversaire</string>
@@ -52,15 +52,18 @@
     <string name="writing_days">En jours</string>
     <string name="writing_full">En détail</string>
     <string name="writing_rounded">Arrondi</string>
-    <string name="color">Couleur</string>
-    <string name="tint_cowslip">Jaune coucou</string>
-    <string name="tint_leaf">Vert feuille</string>
-    <string name="tint_sky">Bleu ciel</string>
-    <string name="tint_rose">Rose</string>
-    <string name="tint_brick">Rouge brique</string>
-    <string name="tint_lilac">Lilas</string>
-    <string name="tint_cream">Crème</string>
-    <string name="tint_night">Nuit</string>
+    <string name="style_horizon">Horizon</string>
+    <string name="style_halo">Halo</string>
+    <string name="style_mosaic">Mosaïque</string>
+    <string name="style_tide">Marée</string>
+    <string name="style_beads">Perles</string>
+    <string name="style_eclipse">Éclipse</string>
+    <string name="style_dial">Cadran</string>
+    <string name="style_matrix">Matrice</string>
+    <string name="style_bloom">Fleur</string>
+    <string name="style_line">Épure</string>
+    <!-- Read aloud: which set of colours, out of how many -->
+    <string name="colors">Couleurs %1$d sur %2$d</string>
     <string name="save">Enregistrer</string>
     <string name="use">Utiliser ce compteur</string>
     <string name="pin">Mettre sur l’accueil</string>
@@ -76,6 +79,7 @@
     <string name="change_language">Changer la langue</string>
     <string name="website">Site web</string>
     <string name="version">Version %s</string>
+    <string name="fonts">Polices\u00A0: Anybody, Figtree, Gabarito, Instrument Serif, Jost, Outfit et Young Serif, sous licence SIL Open Font</string>
 
     <plurals name="days">
         <item quantity="one">jour</item>
@@ -89,12 +93,6 @@
         <item quantity="one">an</item>
         <item quantity="other">ans</item>
     </plurals>
-    <plurals name="months_half">
-        <item quantity="one">%s\u00A0mois et demi</item>
-        <item quantity="other">%s\u00A0mois et demi</item>
-    </plurals>
-    <plurals name="years_half">
-        <item quantity="one">%s\u00A0an et demi</item>
-        <item quantity="other">%s\u00A0ans et demi</item>
-    </plurals>
+    <!-- "1,5 an": which plural follows one and a half -->
+    <integer name="one_and_a_half">1</integer>
 </resources>

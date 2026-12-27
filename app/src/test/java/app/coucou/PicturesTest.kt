@@ -1,0 +1,213 @@
+package app.coucou
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Shader
+import androidx.core.graphics.ColorUtils
+import app.coucou.draw.Face
+import app.coucou.draw.Font
+import app.coucou.draw.Fonts
+import app.coucou.draw.HEIGHT
+import app.coucou.draw.Pen
+import app.coucou.draw.SETS
+import app.coucou.draw.Side
+import app.coucou.draw.Style
+import app.coucou.draw.WIDTH
+import app.coucou.draw.picture
+import org.junit.Assert.fail
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.min
+
+/**
+ * Draws every style, at every size, with everything a widget can say. The pictures are left in app/build/pictures, to be looked at,
+ * and the rules that make them easy to read are checked here.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class PicturesTest {
+    private val context = Samples.context("en")
+    private val fonts = Fonts.of(context)
+
+    /** From one cell to the whole screen, on phones with small and large cells. */
+    private val sizes = listOf(
+        WIDTH to HEIGHT, 176f to 103f, 80f to 103f, 130f to 140f, 368f to 222f, 272f to 222f, 368f to 103f, 160f to 160f, 330f to 330f,
+        57f to 88f, 110f to 60f, 250f to 60f, 80f to 222f, 368f to 480f,
+    )
+
+    /** What was written, and where, in dp. */
+    private class Written(val text: String, val box: RectF, val shown: RectF, val size: Float, val color: Int, val onWallpaper: Boolean)
+
+    /** Remembers the texts, and writes them or not. */
+    private class Proof(canvas: Canvas, w: Float, h: Float, fonts: Fonts, val silent: Boolean) : Pen(canvas, w, h, fonts) {
+        val texts = mutableListOf<Written>()
+
+        @Suppress("DEPRECATION")
+        override fun text(text: String, x: Float, y: Float, size: Float, font: Font, color: Int, side: Side, shadow: Boolean) {
+            if (!silent) super.text(text, x, y, size, font, color, side, shadow)
+            if (text.isBlank()) return
+            val ink = font.ink(text)
+            val start = if (side == Side.MIDDLE) x - font.width(text) * size / 2 else x
+            val box = RectF(start + ink.left * size, y + ink.top * size, start + ink.right * size, y + ink.bottom * size)
+            val shown = RectF(Rect().also { canvas.getClipBounds(it) })
+            canvas.matrix.run { mapRect(box); mapRect(shown) }
+            texts += Written(text, box, shown, size, color, shadow)
+        }
+    }
+
+    private fun proof(style: Style, set: Int, face: Face, w: Float, h: Float, silent: Boolean = false): Pair<Proof, Bitmap> {
+        val bitmap = Bitmap.createBitmap(w.toInt(), h.toInt(), Bitmap.Config.ARGB_8888)
+        val pen = Proof(Canvas(bitmap), w, h, fonts, silent)
+        style.draw(pen, face, set)
+        return pen to bitmap
+    }
+
+    private fun report(problems: List<String>) {
+        if (problems.isNotEmpty()) fail("${problems.size} problems:\n" + problems.take(60).joinToString("\n"))
+    }
+
+    private val drawnOnWallpaper = setOf(Style.DIAL, Style.BLOOM, Style.LINE)
+
+    @Test fun `every text is inside its widget, and no two of them touch`() {
+        val problems = mutableListOf<String>()
+        for (language in listOf("en", "fr")) for ((id, face) in Samples.faces(language)) for (style in Style.entries) for ((w, h) in sizes) {
+            // The shapes of this style leave different rooms.
+            for (set in if (style == Style.BLOOM) 0 until SETS else 0..0) {
+                val where = "$style $set, ${w.toInt()}×${h.toInt()}, $id in $language"
+                val texts = proof(style, set, face, w, h).first.texts.distinctBy { it.text to it.box.toShortString() }
+                val corner = if (style in drawnOnWallpaper) 0f else min(30f, min(w, h) * .24f)
+                for (t in texts) {
+                    val b = t.box
+                    if (b.left < -.5f || b.top < -.5f || b.right > w + .5f || b.bottom > h + .5f) problems += "$where: “${t.text}” sticks out, ${b.toShortString()}"
+                    for (x in listOf(b.left, b.right)) for (y in listOf(b.top, b.bottom)) {
+                        val dx = max(corner - x, x - (w - corner))
+                        val dy = max(corner - y, y - (h - corner))
+                        if (dx > 0 && dy > 0 && hypot(dx, dy) > corner + .5f) problems += "$where: “${t.text}” is cut by a corner"
+                    }
+                }
+                for (i in texts.indices) for (j in 0 until i) {
+                    val a = RectF(texts[i].box).apply { inset(.4f, .4f) }
+                    val b = RectF(texts[j].box).apply { inset(.4f, .4f) }
+                    if (RectF.intersects(a, b)) problems += "$where: “${texts[j].text}” touches “${texts[i].text}”"
+                }
+            }
+        }
+        report(problems)
+    }
+
+    @Test fun `at the usual sizes nothing is cut short, and the number is what one sees first`() {
+        val problems = mutableListOf<String>()
+        for (language in listOf("en", "fr")) for ((id, face) in Samples.faces(language)) for (style in Style.entries) for ((w, h) in sizes.take(9)) {
+            val where = "$style, ${w.toInt()}×${h.toInt()}, $id in $language"
+            val texts = proof(style, 0, face, w, h).first.texts
+            if (id != "sea" && w > 100 && texts.any { "…" in it.text }) problems += "$where: ${texts.map { it.text }}"
+            // The panel of lights draws its number without letters.
+            if (style == Style.MATRIX) continue
+            val number = texts.filter { it.text == face.number }.maxOfOrNull { it.box.height() } ?: 0f
+            val others = texts.filter { it.text != face.number }.maxOfOrNull { it.box.height() } ?: 0f
+            if (number < 1.15f * others) problems += "$where: the number is $number dp high, and the words $others dp"
+        }
+        report(problems)
+    }
+
+    @Test fun `the words can be read on every set of colours`() {
+        val problems = mutableListOf<String>()
+        val face = Samples.faces("en").getValue("cat")
+        for (style in Style.entries) for (set in 0 until SETS) for ((w, h) in listOf(sizes[0], sizes[2], sizes[4])) for (progress in listOf(0f, .35f, .7f, 1f)) {
+            val (pen, picture) = proof(style, set, face.copy(progress = progress), w, h, silent = true)
+            for (t in pen.texts) {
+                val box = RectF(t.box)
+                if (t.onWallpaper || !box.intersect(t.shown) || box.width() < 2 || box.height() < 2) continue
+                val contrasts = mutableListOf<Double>()
+                for (y in box.top.toInt() until box.bottom.toInt() step 2) for (x in box.left.toInt() until box.right.toInt() step 2) {
+                    if (x < 1 || y < 1 || x >= picture.width - 1 || y >= picture.height - 1) continue
+                    // The grain changes each pixel: this is the average of nine.
+                    var r = 0; var g = 0; var b = 0
+                    for (i in -1..1) for (j in -1..1) picture.getPixel(x + i, y + j).let { r += Color.red(it); g += Color.green(it); b += Color.blue(it) }
+                    contrasts += ColorUtils.calculateContrast(t.color, Color.rgb(r / 9, g / 9, b / 9))
+                }
+                if (contrasts.isEmpty()) continue
+                // Almost everywhere behind the text, not only on average.
+                val contrast = contrasts.sorted()[contrasts.size / 10]
+                val needed = if (t.size >= 18.5f) 3.0 else 4.5
+                if (contrast < needed) problems += "$style $set, ${w.toInt()}×${h.toInt()}, progress $progress: “${t.text}” has a contrast of %.1f".format(contrast)
+            }
+        }
+        report(problems)
+    }
+
+    // ---- To be looked at
+
+    private class Item(val style: Style, val set: Int, val face: Face, val w: Float, val h: Float)
+
+    private fun sheet(name: String, language: String, width: Int, rows: List<List<Item>>) {
+        val gap = 16f
+        val scale = 1.5f
+        val height = rows.sumOf { row -> (row.maxOf { it.h } + gap).toDouble() }.toFloat() + gap
+        val sheet = Bitmap.createBitmap((width * scale).toInt(), (height * scale).toInt(), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(sheet)
+        canvas.scale(scale, scale)
+        val wallpaper = LinearGradient(0f, 0f, width.toFloat(), height, 0xFF3A5472.toInt(), 0xFF8D6F7C.toInt(), Shader.TileMode.CLAMP)
+        canvas.drawPaint(Paint().apply { shader = wallpaper })
+        var y = gap
+        for (row in rows) {
+            var x = gap
+            for (item in row) {
+                val picture = picture(Samples.context(language), item.face, item.style, item.set, item.w, item.h, scale)
+                canvas.drawBitmap(picture, null, RectF(x, y, x + item.w, y + item.h), Paint(Paint.FILTER_BITMAP_FLAG))
+                x += item.w + gap
+            }
+            y += row.maxOf { it.h } + gap
+        }
+        val folder = File(System.getProperty("pictures") ?: "build/pictures").apply { mkdirs() }
+        File(folder, "$name.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test fun `sheets of everything a widget can say`() {
+        for (language in listOf("en", "fr")) {
+            val faces = Samples.faces(language).values.toList()
+            Style.entries.chunked(5).forEachIndexed { part, styles ->
+                sheet("faces-$language-${part + 1}", language, 2320, styles.map { style -> faces.mapIndexed { i, face -> Item(style, i % SETS, face, WIDTH, HEIGHT) } })
+            }
+        }
+    }
+
+    @Test fun `sheets of all the sizes`() {
+        val faces = Samples.faces("fr")
+        fun row(style: Style, vararg items: Pair<String, Pair<Float, Float>>) =
+            items.mapIndexed { i, (id, size) -> Item(style, (i + style.ordinal) % SETS, faces.getValue(id), size.first, size.second) }
+        Style.entries.chunked(2).forEachIndexed { part, styles ->
+            sheet("sizes-${part + 1}", "fr", 1230, styles.flatMap { style ->
+                val low = 176f to 103f
+                val cell = 80f to 103f
+                listOf(
+                    row(style, "wedding" to low, "christmas" to low, "house" to low, "holidays" to low, "cat" to low, "today" to low),
+                    row(style, "wedding" to cell, "christmas" to cell, "house" to cell, "holidays" to cell, "cat" to cell, "today" to cell, "sea" to cell, "half" to (57f to 88f), "christmas" to (110f to 60f), "cat" to (250f to 60f)),
+                    row(style, "christmas" to (368f to 222f), "cat" to (272f to 222f), "holidays" to (368f to 103f), "wedding" to (130f to 140f)),
+                    row(style, "sea" to (368f to 103f), "holidays" to (160f to 160f), "smoking" to (330f to 330f), "house" to (80f to 222f)),
+                )
+            })
+        }
+    }
+
+    @Test fun `sheet of all the colours`() {
+        val faces = Samples.faces("en").values.toList()
+        for ((part, styles) in Style.entries.chunked(5).withIndex()) {
+            sheet("colours-${part + 1}", "en", 6 * 192 + 16, styles.map { style ->
+                (0 until SETS).map { set -> Item(style, set, faces[set].copy(progress = (set + 1) / 7f), WIDTH, HEIGHT) }
+            })
+        }
+    }
+}

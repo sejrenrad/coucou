@@ -1,34 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What the list of widgets of the launcher shows. -->
+<!-- What the list of widgets of the home screen shows. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:clipToOutline="true"
+    tools:targetApi="31">
 
     <ImageView
-        android:id="@+id/back"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
         android:scaleType="fitXY"
-        android:src="@drawable/widget_back"
-        android:tint="#F6C945" />
+        android:src="@drawable/widget_preview" />
 
-    <LinearLayout
+    <TextView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:paddingHorizontal="10dp"
-        android:paddingVertical="10dp">
-
-        <TextView
-            style="@style/WidgetBig"
-            android:maxLines="1"
-            android:text="@string/preview_big" />
-
-        <TextView
-            style="@style/WidgetSmall"
-            android:maxLines="1"
-            android:text="@string/preview_small" />
-    </LinearLayout>
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="66dp"
+        android:layout_marginEnd="52dp"
+        android:fontFamily="sans-serif-medium"
+        android:text="@string/preview_words"
+        android:textColor="#43102F"
+        android:textSize="13.5dp"
+        tools:ignore="SpUsage" />
 </FrameLayout>

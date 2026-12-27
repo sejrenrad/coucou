@@ -48,6 +48,14 @@ android {
     buildFeatures {
         compose = true
     }
+
+    // The tests draw the widgets with the real graphics code of Android.
+    testOptions.unitTests.isIncludeAndroidResources = true
+}
+
+tasks.withType<Test>().configureEach {
+    maxHeapSize = "2g"
+    systemProperty("pictures", layout.buildDirectory.dir("pictures").get().asFile.path)
 }
 
 dependencies {
@@ -61,4 +69,5 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }

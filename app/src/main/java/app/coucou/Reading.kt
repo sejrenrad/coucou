@@ -45,6 +45,44 @@ fun Counter.read(today: LocalDate): Reading = when (kind) {
     }
 }
 
+/** How much of the wait is over: [part] goes from 0 to 1, over so many [days]. */
+data class Progress(val part: Float, val days: Int)
+
+/**
+ * A countdown fills up from the day it was made, or from the last time if it comes back every year. A milestone fills up from the
+ * one before. What has no end fills up every year, from one anniversary to the next.
+ */
+fun Counter.progress(today: LocalDate): Progress {
+    val (start, end) = when (kind) {
+        Kind.UNTIL -> when {
+            yearly -> nextYearly(date, today).let { it.minusYears(1) to it }
+            date >= today -> LocalDate.ofEpochDay(from) to date
+            else -> yearOf(date, today)
+        }
+        Kind.SINCE -> yearOf(minOf(date, today), today)
+        Kind.MILESTONE -> {
+            val (n, at) = nextMilestone(date, today, step)
+            date.plus((n - step.every).toLong(), step.unit.chrono) to at
+        }
+    }
+    val days = maxOf(1, ChronoUnit.DAYS.between(start, end).toInt())
+    val part = if (end == today) 1f else ChronoUnit.DAYS.between(start, today).toFloat() / days
+    return Progress(part.coerceIn(0f, 1f), days)
+}
+
+/** The year under way since [start], from one anniversary to the next. On an anniversary, the year that has just ended. */
+private fun yearOf(start: LocalDate, today: LocalDate): Pair<LocalDate, LocalDate> {
+    val n = ChronoUnit.YEARS.between(start, today)
+    return if (n > 0 && start.plusYears(n) == today) start.plusYears(n - 1) to today else start.plusYears(n) to start.plusYears(n + 1)
+}
+
+/** The same day, this year or last year. */
+fun lastYearly(date: LocalDate, today: LocalDate): LocalDate {
+    if (date <= today) return date
+    val thisYear = date.minusYears((date.year - today.year).toLong())
+    return if (thisYear <= today) thisYear else date.minusYears((date.year - today.year + 1).toLong())
+}
+
 /** The same day, this year or next. 29 February falls on the 28th in ordinary years. */
 fun nextYearly(date: LocalDate, today: LocalDate): LocalDate {
     if (date >= today) return date
@@ -54,11 +92,7 @@ fun nextYearly(date: LocalDate, today: LocalDate): LocalDate {
 
 /** The first milestone from [today] on: its number of units, and its date. The start itself is not one. */
 fun nextMilestone(start: LocalDate, today: LocalDate, step: Step): Pair<Int, LocalDate> {
-    val unit = when (step.unit) {
-        Measure.DAY -> ChronoUnit.DAYS
-        Measure.MONTH -> ChronoUnit.MONTHS
-        Measure.YEAR -> ChronoUnit.YEARS
-    }
+    val unit = step.unit.chrono
     // Always counted from the start: adding month after month would drift after a short month.
     var n = maxOf(1L, unit.between(start, today) / step.every) * step.every
     while (start.plus(n, unit) < today) n += step.every

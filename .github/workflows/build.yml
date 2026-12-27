@@ -18,6 +18,10 @@ jobs:
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 17, cache: gradle }
       - run: ./gradlew --no-daemon :app:testDebugUnitTest
+      # Every style at every size, to be looked at.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: pictures, path: app/build/pictures }
 
   build:
     name: Build the APK
