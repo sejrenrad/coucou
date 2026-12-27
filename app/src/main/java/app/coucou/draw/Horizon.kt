@@ -60,7 +60,7 @@ object Horizon : Art {
         val words = fonts.figtree(700)
         val sun = (15 * k).coerceIn(8f, 30f)
         val sunX = w - margin - sun - 3 * k
-        val room = if (tiny) w - 2 * margin else if (wide) w * .62f - margin else sunX - sun - margin - 9 * k
+        val room = if (tiny) w - 2 * margin else if (wide) w * .62f - margin else sunX - sun - margin - 14 * k
 
         val block = fit(face.sentences, words, small, room, if (bare) 2 else 3)
         val beforeSize = if (face.before.isEmpty()) 0f else small
@@ -77,9 +77,9 @@ object Horizon : Art {
         val end = margin + body.width() * size
         val written = RectF(margin, margin, max(end, margin + block.width), floor + block.height)
 
-        // Beside a long number, or in a small widget, there is no room for the sun: it stays under the words.
+        // On the day, the sun is beside the words. In a small widget there is no room there: it stays under them.
         val low = h * scene.ground - sun * .15f
-        val high = if (tiny || end + 14 * k > sunX - sun) min(low, written.bottom + sun + 4 * k) else margin + sun + k
+        val high = if (tiny) min(low, written.bottom + sun + 4 * k) else margin + sun + k
         val sunY = low + (high - low) * face.progress
         val (top, middle, bottom) = scene.sky
         canvas.drawPaint(ink(linear(0f, 0f, 0f, h, 0f to top, .45f to middle, .8f to bottom)))
