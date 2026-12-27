@@ -1,7 +1,9 @@
 package app.coucou.draw
 
 import android.graphics.Color
+import android.graphics.ComposeShader
 import android.graphics.Path
+import android.graphics.PorterDuff
 import android.graphics.RectF
 import kotlin.math.PI
 import kotlin.math.max
@@ -89,13 +91,15 @@ object Horizon : Art {
         )
         canvas.drawCircle(sunX, sunY, sun, ink(scene.sun))
         scene.land(this, Place(k, Dice(face.seed * 7 + set), sunX, written.apply { inset(-4f, -2f) }))
-        // A mist behind the words that are over the land: from the left in a wide widget, across the others.
+        // A mist behind the words that are over the land, but never over the sun.
         val mist = if (letters == Color.WHITE) mix(top, middle, .5f) else middle
         val foot = (written.bottom + 2) / h
         if (wide) canvas.drawPaint(ink(linear(0f, 0f, w, 0f, 0f to mist.fade(.86f), .5f to mist.fade(.7f), .82f to mist.fade(0f))))
-        else if (foot > scene.haze) canvas.drawPaint(
-            ink(linear(0f, 0f, 0f, h, floor / h - .12f to mist.fade(0f), floor / h to mist.fade(.6f), foot to mist.fade(.86f), foot + .08f to mist.fade(0f))),
-        )
+        else if (foot > scene.haze) {
+            val down = linear(0f, 0f, 0f, h, floor / h - .12f to mist.fade(0f), floor / h to mist.fade(.6f), foot to mist.fade(.86f), foot + .08f to mist.fade(0f))
+            val along = linear(written.right, 0f, max(sunX - sun, written.right + 12), 0f, 0f to Color.BLACK, 1f to Color.TRANSPARENT)
+            canvas.drawPaint(ink(ComposeShader(down, along, PorterDuff.Mode.DST_IN)))
+        }
         grain(.16f)
         text(face.before, margin, margin + beforeSize * .8f, beforeSize, words, letters)
         text(face.number, margin - body.left * size, roof - body.top * size, size, number, letters)
