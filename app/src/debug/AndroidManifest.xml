@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only in the version that takes the screenshots, never in the one that is released. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <application>
+        <receiver android:name=".DemoWallpaper" android:exported="true" />
+    </application>
+</manifest>

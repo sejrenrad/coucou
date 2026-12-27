@@ -4,17 +4,16 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Smaller, so that a round icon does not cut the corners of the house. -->
+    <!-- A cuckoo made of quarter circles, small enough for a round icon. -->
     <group
-        android:pivotX="54"
+        android:pivotX="61"
         android:pivotY="54"
-        android:scaleX="0.86"
-        android:scaleY="0.86">
-        <path android:fillColor="#1F4A38" android:fillType="evenOdd" android:pathData="M54,25 L88,53 L82,60 L77,56 V84 H31 V56 L26,60 L20,53 Z" />
-        <path android:fillColor="#FFF6DC" android:fillType="evenOdd" android:pathData="M54,45 a17,17 0 1,0 0.01,0 Z" />
-        <path android:fillColor="#5F7F90" android:fillType="evenOdd" android:pathData="M43,77 C39,66 41,53 51,52 C58,51.500 62,56 62,62 C62,69 60,74 57,78.700 C52,79.800 47,79.200 43,77 Z" />
-        <path android:fillColor="#D9622B" android:fillType="evenOdd" android:pathData="M60.500,56 L74,56.500 L62,62 Z" />
-        <path android:fillColor="#D9622B" android:fillType="evenOdd" android:pathData="M62,63.500 L71,67 L61,67 Z" />
-        <path android:fillColor="#14212A" android:fillType="evenOdd" android:pathData="M54.500,57 a2.200,2.200 0 1,0 0.01,0 Z" />
+        android:scaleX="0.8"
+        android:scaleY="0.8"
+        android:translateX="-7">
+        <path android:fillColor="#1D4FB8" android:pathData="M30,78V54A24,24 0 0 1 54,30H66A12,12 0 0 1 78,42V54A24,24 0 0 1 54,78Z" />
+        <path android:fillColor="#E8452C" android:pathData="M30,78V62A16,16 0 0 1 46,62A16,16 0 0 1 30,78Z" />
+        <path android:fillColor="#E8452C" android:pathData="M78,36L92,43L78,50Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M64,42a3,3 0 1 0 6,0a3,3 0 1 0 -6,0Z" />
     </group>
 </vector>

@@ -56,6 +56,8 @@ android {
 tasks.withType<Test>().configureEach {
     maxHeapSize = "2g"
     systemProperty("pictures", layout.buildDirectory.dir("pictures").get().asFile.path)
+    // Same copy as in settings.gradle.kts, for the system files of Android that Robolectric fetches by itself.
+    systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
 }
 
 dependencies {

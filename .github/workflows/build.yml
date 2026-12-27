@@ -17,6 +17,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 17, cache: gradle }
+      # The tests draw with the real graphics code of Android, a large file that never changes.
+      - uses: actions/cache@v6
+        with: { path: ~/.m2/repository/org/robolectric, key: "robolectric-${{ hashFiles('app/build.gradle.kts') }}", restore-keys: robolectric- }
       - run: ./gradlew --no-daemon :app:testDebugUnitTest
       # Every style at every size, to be looked at.
       - uses: actions/upload-artifact@v7

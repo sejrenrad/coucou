@@ -1,9 +1,10 @@
 """Takes the screenshots of the README and the website, in the real app, on a running emulator.
 
 Usage: python3 tools/screenshots.py app-debug.apk   (writes screenshots/en/*.webp and screenshots/fr/*.webp)
-The APK must be a debug one: the demo counters are copied into its private folder.
-It also checks that the widgets of the home screen change at midnight.
-If a step fails, screenshots-debug/ holds what was on the screen.
+The APK must be a debug one: the demo counters are copied into its private folder, and it brings the wallpaper.
+It also checks that a widget asks for its counter when it comes from the list of the launcher, and that all of them change at midnight.
+screenshots-debug/ holds pictures that are not published: the app with big letters, in the dark, on its side…
+and what was on the screen when a step failed.
 """
 import io, json, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
@@ -18,10 +19,10 @@ APP = "app.coucou"
 
 # What the script looks for, in each language.
 TEXTS = {
-    "en": dict(locale="en-US", wedding="1 day until 20 years of marriage", empty="What are you counting?", save="Save",
-               pin="Put on home screen", editor="How to write it", late="20 years of marriage, today!"),
-    "fr": dict(locale="fr-FR", wedding="1 jour avant 20 ans de mariage", empty="Que voulez-vous compter ?", save="Enregistrer",
-               pin="Mettre sur l’accueil", editor="Comment l’écrire", late="20 ans de mariage, aujourd’hui !"),
+    "en": dict(locale="en-US", wedding="1 day until 20 years of marriage", late="20 years of marriage, today!", last="until the concert",
+               empty="What are you counting?", pin="Put on home screen", settings="Settings", date="Start date", words="Words after the number"),
+    "fr": dict(locale="fr-FR", wedding="1 jour avant 20 ans de mariage", late="20 ans de mariage, aujourd’hui !", last="avant le concert",
+               empty="Que voulez-vous compter ?", pin="Mettre sur l’accueil", settings="Réglages", date="Date de départ", words="Les mots après le nombre"),
 }
 
 
@@ -31,16 +32,19 @@ def demo(lang):
     def ago(years=0, days=0):
         d = today - timedelta(days=days)
         return d.replace(year=d.year - years, day=min(d.day, 28) if d.month == 2 else d.day)
+    def counter(id, style, colors, kind, day, words, begun=None, **more):
+        first = date(1970, 1, 1)
+        return dict(id=id, style=style, colors=colors, kind=kind, day=(day - first).days, words=words[fr], **({"from": (begun - first).days} if begun else {}), **more)
     tomorrow = today + timedelta(days=1)
-    def counter(id, day, words, **more):
-        return dict(id=id, day=(day - date(1970, 1, 1)).days, words=words[fr], **more)
     return [
-        counter("wedding", tomorrow.replace(year=tomorrow.year - 20), ("of marriage", "de mariage"), kind="MILESTONE"),
-        counter("christmas", date(2020, 12, 25), ("Christmas", "Noël"), kind="UNTIL", yearly=True, tint="LEAF"),
-        counter("house", ago(years=8, days=40), ("in this house", "dans cette maison"), kind="SINCE", writing="ROUNDED", tint="SKY"),
-        counter("holidays", today + timedelta(days=47), ("the holidays", "les vacances"), kind="UNTIL", writing="FULL", tint="BRICK"),
-        counter("smoking", ago(days=212), ("without smoking", "sans fumer"), kind="SINCE", tint="NIGHT"),
-        counter("cat", ago(years=3, days=133), ("with Olive the cat", "avec Olive le chat"), kind="SINCE", writing="FULL", tint="LILAC"),
+        counter("holidays", "HORIZON", 0, "UNTIL", today + timedelta(days=47), ("the holidays", "les vacances"), begun=ago(days=120)),
+        counter("wedding", "HALO", 3, "MILESTONE", tomorrow.replace(year=tomorrow.year - 20), ("of marriage", "de mariage")),
+        counter("house", "MOSAIC", 1, "SINCE", ago(years=8, days=40), ("in this house", "dans cette maison"), writing="ROUNDED"),
+        counter("christmas", "TIDE", 0, "UNTIL", date(2020, 12, 25), ("Christmas", "Noël"), yearly=True),
+        counter("smoking", "BEADS", 0, "SINCE", ago(days=212), ("without smoking", "sans fumer")),
+        counter("cat", "ECLIPSE", 0, "SINCE", ago(years=3, days=133), ("with Olive the cat", "avec Olive le chat"), writing="FULL"),
+        counter("guitar", "BLOOM", 0, "SINCE", ago(years=1, days=340), ("of guitar", "de guitare"), writing="ROUNDED"),
+        counter("concert", "MATRIX", 0, "UNTIL", today + timedelta(days=26), ("the concert", "le concert"), begun=ago(days=40)),
     ]
 
 
@@ -80,12 +84,16 @@ def nodes():
         return []
 
 
+def centre(node):
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
+    return (x1 + x2) // 2, (y1 + y2) // 2
+
+
 def find(label):
     """Centre of the first element with this text or description, or None."""
     for n in nodes():
         if plain(label).lower() in (plain(n.get("text")).lower(), plain(n.get("content-desc")).lower()):
-            x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
-            return (x1 + x2) // 2, (y1 + y2) // 2
+            return centre(n)
 
 
 def wait(label, timeout=30):
@@ -102,12 +110,11 @@ def tap(at):
 
 
 def on_screen():
-    """All the texts on the screen, as one line."""
-    return plain(" ".join(n.get("text") or "" for n in nodes()))
+    """All that a screen reader would say, as one line. A widget is a picture with a description."""
+    return plain(" ".join(n.get(k) or "" for n in nodes() for k in ("text", "content-desc")))
 
 
 def wait_text(text, timeout=30):
-    """A widget is made of several texts: this looks for them one after the other."""
     end, seen = time.time() + timeout, ""
     while time.time() < end:
         seen = on_screen()
@@ -141,16 +148,21 @@ def home():
     time.sleep(1.5)
 
 
-def widgets_page(lang):
-    """The home screen, on the page with the widgets: the launcher adds one when the first is full."""
+def turn():
+    """The next page of the home screen."""
+    w, h = screen().size
+    shell(f"input swipe {int(w * .85)} {h // 2} {int(w * .15)} {h // 2} 200")
+    time.sleep(1.5)
+
+
+def widgets_page(text):
+    """The page of the home screen with this widget: the launcher adds one when the others are full."""
     home()
-    for _ in range(3):
-        if TEXTS[lang]["wedding"] in on_screen():
+    for _ in range(4):
+        if text in on_screen():
             return
-        w, h = screen().size
-        shell(f"input swipe {int(w * .85)} {h // 2} {int(w * .15)} {h // 2} 200")
-        time.sleep(1.5)
-    raise TimeoutError(f"No widgets on the home screen, which says: {on_screen()}")
+        turn()
+    raise TimeoutError(f"“{text}” is not on the home screen, which says: {on_screen()}")
 
 
 def save(lang, name):
@@ -180,8 +192,7 @@ def board(lang):
 def editor(lang):
     fill(lang, demo(lang))
     start("wedding")
-    wait(TEXTS[lang]["wedding"])
-    wait(TEXTS[lang]["editor"])
+    wait_text(TEXTS[lang]["wedding"])
     save(lang, "editor")
 
 
@@ -196,11 +207,31 @@ def widgets(lang):
             continue
         start(c["id"])
         tap(wait(TEXTS[lang]["pin"]))
-        tap(wait("Add to home screen"))
+        add = wait("Add to home screen")
+        if not placed:
+            look("pin")
+        tap(add)
         placed.add(c["id"])
         time.sleep(3)
-    widgets_page(lang)
+    widgets_page(TEXTS[lang]["wedding"])
     save(lang, "home")
+    widgets_page(TEXTS[lang]["last"])
+    save(lang, "more")
+
+
+def setup(lang):
+    """A widget from the list of the launcher opens the app, which asks what to show. Here, the last widget changes its counter."""
+    fill(lang, demo(lang))
+    last = max(int(i) for i in re.findall(rf"id=(\d+)\n.*host.*\n.*provider.*{re.escape(APP)}", shell("dumpsys appwidget")))
+    shell(f"am start -W -n {APP}/.SetupActivity --ei appWidgetId {last}")
+    at = wait(TEXTS[lang]["wedding"])
+    look("choose")
+    tap(at)
+    time.sleep(2)
+    widgets_page(TEXTS[lang]["wedding"])
+    turn()
+    if TEXTS[lang]["wedding"] not in on_screen():
+        raise RuntimeError(f"The last widget did not change: {on_screen()}")
 
 
 def midnight(lang):
@@ -209,7 +240,7 @@ def midnight(lang):
     time.sleep(3)
     adb("wait-for-device")
     shell("settings put global auto_time 0")
-    widgets_page(lang)
+    widgets_page(TEXTS[lang]["wedding"])
     shell(f"date {date.today():%m%d}2359{date.today():%Y}.40")
     time.sleep(8)
     wait_text(TEXTS[lang]["wedding"], 5)
@@ -218,11 +249,70 @@ def midnight(lang):
     print(f"The widgets changed {time.time() - began:.0f} s after 23:59:50", flush=True)
 
 
+def look(name):
+    """A picture that is not published, only there to be looked at."""
+    settled(8).save(DEBUG / f"{name}.png")
+
+
+def corners(lang):
+    """What the published pictures do not show."""
+    texts = TEXTS[lang]
+    fill(lang, demo(lang))
+    start("wedding")
+    tap(wait(texts["date"]))
+    time.sleep(1)
+    look("calendar")
+    shell("input keyevent KEYCODE_BACK")
+    tap(wait(texts["words"]))
+    time.sleep(2)
+    look("keyboard")
+    start()
+    tap(wait(texts["settings"]))
+    look("settings")
+    for name, on, off in (
+        ("dark", "cmd uimode night yes", "cmd uimode night no"),
+        ("big", "settings put system font_scale 1.3", "settings put system font_scale 1.0"),
+        ("side", "settings put system accelerometer_rotation 0; settings put system user_rotation 1", "settings put system user_rotation 0"),
+    ):
+        shell(on)
+        time.sleep(2)
+        try:
+            start("wedding")
+            wait_text(texts["wedding"])
+            look(f"editor-{name}")
+            start()
+            wait(texts["wedding"])
+            look(f"board-{name}")
+            # The home screen of a phone stays upright.
+            if name != "side":
+                widgets_page(texts["wedding"])
+                look(f"home-{name}")
+        finally:
+            shell(off)
+            time.sleep(2)
+
+
+def cells(lang):
+    """Small widgets, on a screen with very low cells, then with very narrow ones."""
+    for name, change in (("low", "density 700"), ("narrow", "size 560x2400")):
+        shell(f"wm {change}")
+        time.sleep(6)
+        try:
+            home()
+            turn()
+            look(name)
+        finally:
+            shell(f"wm {change.split()[0]} reset")
+            time.sleep(4)
+
+
 def prepare(apk):
     adb("install", "-r", "-g", apk)
     for s in ("secure immersive_mode_confirmations confirmed", "global window_animation_scale 0", "global transition_animation_scale 0",
               "global animator_duration_scale 0", "global sysui_demo_allowed 1"):
         shell(f"settings put {s}")
+    shell(f"am broadcast --include-stopped-packages -n {APP}/.DemoWallpaper")
+    time.sleep(5)
 
 
 def tidy():
@@ -237,7 +327,7 @@ if __name__ == "__main__":
         d.mkdir(exist_ok=True)
     prepare(sys.argv[1])
     placed, failed = set(), []
-    scenes = [(s, lang) for lang in TEXTS for s in (empty, board, editor, widgets)] + [(midnight, "fr")]
+    scenes = [(s, lang) for lang in TEXTS for s in (empty, board, editor, widgets)] + [(s, "fr") for s in (setup, corners, cells, midnight)]
     for scene, lang in scenes:
         for attempt in (1, 2):
             try:
@@ -250,15 +340,7 @@ if __name__ == "__main__":
                 write(DEBUG / f"{name}.txt", shell("uiautomator dump /sdcard/ui.xml; cat /sdcard/ui.xml; logcat -d -t 400", check=False))
         else:
             failed.append(f"{scene.__name__} ({lang})")
-    # Not published, only there to look at: small widgets, on a screen with very low cells, then with very narrow ones.
-    for name, change in (("low", "density 700"), ("narrow", "size 560x2400")):
-        shell(f"wm {change}")
-        time.sleep(6)
-        home()
-        w, h = screen().size
-        shell(f"input swipe {int(w * .85)} {h // 2} {int(w * .15)} {h // 2} 200")
-        time.sleep(1.5)
-        settled().save(DEBUG / f"{name}.png")
-        shell(f"wm {change.split()[0]} reset")
+    # EXPLORE: how the launcher files its widgets, to place them in several sizes later.
+    write(DEBUG / "launcher.txt", shell("which sqlite3; for d in /data/data/*launcher*/databases; do ls -la $d; for f in $d/launcher*.db; do echo $f; sqlite3 $f '.schema favorites'; sqlite3 -header $f 'select _id,title,container,screen,cellX,cellY,spanX,spanY,itemType,appWidgetId,appWidgetProvider from favorites'; done; done; dumpsys appwidget | head -120", check=False))
     if failed:
         sys.exit("Failed: " + ", ".join(failed))
