@@ -19,6 +19,7 @@ import app.coucou.draw.Side
 import app.coucou.draw.Style
 import app.coucou.draw.WIDTH
 import app.coucou.draw.colors
+import app.coucou.draw.medal
 import app.coucou.draw.picture
 import org.junit.Assert.fail
 import org.junit.Test
@@ -110,6 +111,18 @@ class PicturesTest {
             }
         }
         report("places", problems)
+    }
+
+    @Test fun `what is written in a round picture stays inside it`() {
+        val problems = mutableListOf<String>()
+        for (language in listOf("en", "fr")) for ((id, face) in Samples.faces(language)) for (style in listOf(Style.DIAL, Style.BLOOM)) for ((w, h) in sizes + (46f to 56f)) {
+            val pen = proof(style, 0, face, w, h, silent = true).first
+            val round = pen.medal(face)
+            for (t in pen.texts) if (!t.onWallpaper && max(round.x - t.box.left, t.box.right - round.x) > round.radius) {
+                problems += "$style, ${w.toInt()}×${h.toInt()}, $id in $language: “${t.text}” is ${t.box.width().toInt()} dp wide, and the shape ${(2 * round.radius).toInt()}"
+            }
+        }
+        report("round", problems)
     }
 
     @Test fun `at the usual sizes nothing is cut short, and the number is what one sees first`() {

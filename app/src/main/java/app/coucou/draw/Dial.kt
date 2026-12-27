@@ -48,8 +48,8 @@ class Medal(val x: Float, val y: Float, val radius: Float, val face: Face, val w
 
 /** Finds the place of a round picture, with the words on the wallpaper: under it, or beside it when the widget is wide. */
 fun Pen.medal(face: Face): Medal = medal(face, face.captions).let {
-    // In a very small one there is only room for the number: its unit goes with the words.
-    if (it.radius >= 30 || face.unit.isEmpty()) it else medal(face.copy(unit = ""), face.sentences)
+    // In a very small one there is only room for the number: its unit goes with the words, and "almost" is left to screen readers.
+    if (it.radius >= 30 || face.unit.isEmpty()) it else medal(face.copy(unit = "", before = ""), face.sentences)
 }
 
 private fun Pen.medal(face: Face, texts: List<String>): Medal {
@@ -62,7 +62,7 @@ private fun Pen.medal(face: Face, texts: List<String>): Medal {
         val block = fit(texts, words, small * 1.08f, w - left - 2, 3)
         return Medal(radius + edge, h / 2, radius, face) { block(block, left, (h - block.height) / 2, words, Color.WHITE, shadow = true) }
     }
-    val block = fit(texts, words, small, w - 4, if (h / w > 1.2f) 2 else 1)
+    val block = fit(texts, words, small, w - 4, if (h / w > 1.2f && h > 75) 2 else 1)
     val gap = 6f
     val radius = min(w / 2 - edge, (h - block.height - gap - edge) / 2)
     val top = (h - 2 * radius - gap - block.height) / 2

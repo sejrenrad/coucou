@@ -304,6 +304,16 @@ def look(name):
     settled(8).save(DEBUG / f"{name}.png")
 
 
+def lying():
+    """Waits until the app has turned with the phone. To look for a text before that would put the phone back upright."""
+    end = time.time() + 30
+    while screen().width < screen().height:
+        if time.time() > end:
+            raise TimeoutError("The app does not turn with the phone")
+        shell("settings put system accelerometer_rotation 0; settings put system user_rotation 1")
+        time.sleep(1)
+
+
 def corners(lang):
     """What the published pictures do not show."""
     texts = TEXTS[lang]
@@ -322,17 +332,17 @@ def corners(lang):
     for name, on, off in (
         ("dark", "cmd uimode night yes", "cmd uimode night no"),
         ("big", "settings put system font_scale 1.3", "settings put system font_scale 1.0"),
-        ("side", "settings put system accelerometer_rotation 0; settings put system user_rotation 1", "settings put system user_rotation 0"),
+        ("side", "settings put system user_rotation 1", "settings put system user_rotation 0"),
     ):
         shell(on)
         time.sleep(2)
         try:
-            start("wedding")
-            wait_text(texts["wedding"])
-            look(f"editor-{name}")
-            start()
-            wait(texts["wedding"])
-            look(f"board-{name}")
+            for picture, counter in (("editor", "wedding"), ("board", None)):
+                start(counter)
+                if name == "side":
+                    lying()
+                wait_text(texts["wedding"])
+                look(f"{picture}-{name}")
             # The home screen of a phone stays upright.
             if name != "side":
                 widgets_page(texts["wedding"])
