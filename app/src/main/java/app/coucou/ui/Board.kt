@@ -129,13 +129,13 @@ private fun Header(title: String, choosing: Boolean, onSettings: () -> Unit) {
 private fun Empty(today: LocalDate, onNew: (Kind) -> Unit, modifier: Modifier, header: @Composable () -> Unit) {
     val context = LocalContext.current
     val hint = stringResource(R.string.words_until_hint)
-    val house = stringResource(R.string.sample_since)
+    val place = stringResource(R.string.sample_since)
     val wedding = stringResource(R.string.words_since_hint)
     val samples = remember(context, today) {
         val words = Words(context)
         listOf(
             Counter("1", Kind.UNTIL, today.plusDays(12).toEpochDay(), hint, from = today.minusDays(28).toEpochDay()),
-            Counter("2", Kind.SINCE, today.minusYears(8).toEpochDay(), house, writing = Writing.FULL),
+            Counter("2", Kind.SINCE, today.minusYears(8).toEpochDay(), place, writing = Writing.FULL),
             Counter("3", Kind.MILESTONE, today.plusDays(1).minusYears(20).toEpochDay(), wedding),
         ).associate { it.kind to words.face(it, today) }
     }

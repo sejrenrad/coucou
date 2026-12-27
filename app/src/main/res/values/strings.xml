@@ -37,7 +37,7 @@
     <string name="words_until_hint">the holidays</string>
     <string name="words_since">Words after the number</string>
     <string name="words_since_hint">of marriage</string>
-    <string name="sample_since">in this house</string>
+    <string name="sample_since">in Lisbon</string>
     <string name="words_since_help">For example: of marriage, in this house, without smoking</string>
     <string name="yearly">Every year</string>
     <string name="yearly_help">Starts again after the day, like Christmas or a birthday</string>

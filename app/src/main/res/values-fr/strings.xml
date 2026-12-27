@@ -37,7 +37,7 @@
     <string name="words_until_hint">les vacances</string>
     <string name="words_since">Les mots après le nombre</string>
     <string name="words_since_hint">de mariage</string>
-    <string name="sample_since">dans cette maison</string>
+    <string name="sample_since">à Lisbonne</string>
     <string name="words_since_help">Par exemple\u00A0: de mariage, dans cette maison, sans fumer</string>
     <string name="yearly">Tous les ans</string>
     <string name="yearly_help">Recommence après le jour J, comme Noël ou un anniversaire</string>
