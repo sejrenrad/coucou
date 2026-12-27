@@ -1,11 +1,11 @@
 """Takes the screenshots of the READMEs and the website, in the real app, on a running emulator.
 
-Usage: python3 tools/screenshots.py app-debug.apk en       writes screenshots/en/*.webp ("fr" does the same in French)
-       python3 tools/screenshots.py app-debug.apk checks   tries what those pictures do not show
-The APK must be a debug one: the demo counters are copied into its private folder, and it brings the wallpaper.
-The checks: a widget taken from the list of the launcher asks for its counter, the widgets follow the language of the app, and they
-all change at midnight. They also leave pictures to be looked at in screenshots-debug/ (big letters, dark theme, phone on its side…),
-next to what was on the screen when a step failed.
+Usage: python3 tools/screenshots.py app-debug.apk Coucou.apk en       writes screenshots/en/*.webp ("fr" does the same in French)
+       python3 tools/screenshots.py app-debug.apk Coucou.apk checks   tries what those pictures do not show
+The first APK is a debug one: the demo counters are copied into its private folder, and it brings the wallpaper.
+The checks: a widget taken from the list of the launcher asks for its counter, the widgets follow the language of the app, they all
+change at midnight, and the second APK, the one that people download, can be installed and opened. They also leave pictures to be
+looked at in screenshots-debug/ (big letters, dark theme, phone on its side…), next to what was on the screen when a step failed.
 """
 import io, json, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
@@ -356,6 +356,15 @@ def cells(lang):
             time.sleep(4)
 
 
+def shipped(lang):
+    """The APK that people download, on a phone that does not know the app."""
+    adb("uninstall", APP, check=False)
+    adb("install", shipped_apk)
+    start()
+    wait(TEXTS[lang]["empty"])
+    look("shipped")
+
+
 def prepare(apk):
     # To change the clock, and the places of the widgets.
     adb("root")
@@ -383,11 +392,11 @@ def tidy():
 if __name__ == "__main__":
     for d in (OUT, DEBUG):
         d.mkdir(exist_ok=True)
-    apk, part = sys.argv[1:]
-    prepare(apk)
+    debug_apk, shipped_apk, part = sys.argv[1:]
+    prepare(debug_apk)
     placed, failed = set(), []
     if part == "checks":
-        scenes = [(s, "fr") for s in (widgets, setup, language, corners, cells, midnight)]
+        scenes = [(s, "fr") for s in (widgets, setup, language, corners, cells, midnight)] + [(shipped, "en")]
     else:
         scenes = [(s, part) for s in (empty, board, editor, widgets)]
     for scene, lang in scenes:

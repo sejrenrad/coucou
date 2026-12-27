@@ -22,7 +22,7 @@ The workflow needs two repository secrets: `SIGNING_KEY` (`base64 -w0 signing/co
 
 ## The screenshots and the website
 
-The screenshots are not in the repository. GitHub installs the app on three Android emulators at the same time. The first two, one for English and one for French, fill it with invented counters, put the widgets on the home screen and photograph the result. The third one checks that a widget can change its counter, that the widgets follow the language of the app, and that they change at midnight, after moving the clock to 23:59. If a step fails, nothing is published, and the `screenshots-…` files of the run show what was on the screen.
+The screenshots are not in the repository. GitHub installs the app on three Android emulators at the same time. The first two, one for English and one for French, fill it with invented counters, put the widgets on the home screen and photograph the result. The third one checks that a widget can change its counter, that the widgets follow the language of the app, that they change at midnight, after moving the clock to 23:59, and that the APK to be released can be installed and opened. If a step fails, nothing is published, and the `screenshots-…` files of the run show what was on the screen.
 
 - `tools/screenshots.py`: the demo counters, and one function per picture. After changing a button or a title in the app, change its name there too.
 - `PicturesTest.kt`: draws every style at every size with the graphics code of Android, checks that the words can be read, and makes the pictures of the styles for the website and the READMEs. The `pictures` file of the run has them all, to be looked at after changing a drawing.

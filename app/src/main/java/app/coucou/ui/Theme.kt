@@ -34,6 +34,8 @@ private val Light = lightColorScheme(
     background = Color.White,
     onBackground = Ink,
     surface = Color.White,
+    // What is raised stays white: Material would turn it grey.
+    surfaceTint = Color.White,
     onSurface = Ink,
     surfaceVariant = Color(0xFFECECEF),
     onSurfaceVariant = Color(0xFF55575F),

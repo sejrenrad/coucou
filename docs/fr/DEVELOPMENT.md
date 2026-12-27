@@ -22,7 +22,7 @@ Il faut deux secrets dans le dépôt : `SIGNING_KEY` (`base64 -w0 signing/coucou
 
 ## Les captures d'écran et le site
 
-Les captures ne sont pas dans le dépôt. GitHub installe l'appli sur trois émulateurs Android en même temps. Les deux premiers, un pour l'anglais et un pour le français, la remplissent de compteurs inventés, posent les widgets sur l'écran d'accueil et photographient le résultat. Le troisième vérifie qu'un widget peut changer de compteur, que les widgets suivent la langue de l'appli et qu'ils changent à minuit, après avoir avancé l'horloge à 23 h 59. Si une étape échoue, rien n'est publié, et les fichiers `screenshots-…` de l'exécution montrent ce qu'il y avait à l'écran.
+Les captures ne sont pas dans le dépôt. GitHub installe l'appli sur trois émulateurs Android en même temps. Les deux premiers, un pour l'anglais et un pour le français, la remplissent de compteurs inventés, posent les widgets sur l'écran d'accueil et photographient le résultat. Le troisième vérifie qu'un widget peut changer de compteur, que les widgets suivent la langue de l'appli, qu'ils changent à minuit, après avoir avancé l'horloge à 23 h 59, et que l'APK à publier s'installe et s'ouvre. Si une étape échoue, rien n'est publié, et les fichiers `screenshots-…` de l'exécution montrent ce qu'il y avait à l'écran.
 
 - `tools/screenshots.py` : les compteurs de démonstration, et une fonction par image. Si vous changez un bouton ou un titre dans l'appli, changez-le aussi là.
 - `PicturesTest.kt` : dessine chaque style à toutes les tailles avec le code graphique d'Android, vérifie que les mots se lisent bien, et fait les images des styles pour le site et les README. Le fichier `pictures` de l'exécution les contient toutes, à regarder après avoir changé un dessin.
