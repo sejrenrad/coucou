@@ -223,11 +223,16 @@ def editor(lang):
 
 def arrange():
     """Gives the widgets their places and their sizes. The launcher keeps them in a database, and reads it when it starts."""
+    base = f"sqlite3 /data/data/{LAUNCHER}/databases/launcher_4_by_5.db"
     shown = re.findall(r'name="(\d+)">(\w+)<', shell(f"run-as {APP} cat shared_prefs/widgets.xml"))
-    orders = "".join("update favorites set screen={},cellX={},cellY={},spanX={},spanY={} where appWidgetId={};".format(*PLACES[c], id) for id, c in shown)
-    # One database for each grid that the launcher knows. Only the one in use has the widgets.
-    for base in shell(f"ls /data/data/{LAUNCHER}/databases/launcher*.db").split():
-        shell(f'sqlite3 {base} "{orders}"')
+    # It only writes the new widgets down once it is back on the screen, and forgets the others when it stops.
+    home()
+    end = time.time() + 30
+    while int(shell(f"{base} 'select count(*) from favorites where appWidgetId > 0'")) < len(shown):
+        if time.time() > end:
+            raise TimeoutError("The launcher did not write all the widgets down")
+        time.sleep(1)
+    shell(base + ' "' + "".join("update favorites set screen={},cellX={},cellY={},spanX={},spanY={} where appWidgetId={};".format(*PLACES[c], id) for id, c in shown) + '"')
     shell(f"am force-stop {LAUNCHER}")
     home()
     time.sleep(6)

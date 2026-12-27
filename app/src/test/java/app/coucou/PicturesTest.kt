@@ -131,7 +131,9 @@ class PicturesTest {
         val problems = mutableListOf<String>()
         val faces = Samples.faces("en").filterKeys { it in listOf("cat", "wedding") }.values
         // Those who choose Line see whether their wallpaper is dark or light.
-        for (style in Style.entries - Style.LINE) for (set in 0 until SETS) for ((w, h) in listOf(sizes[0], sizes[2], sizes[4])) for (progress in listOf(0f, .35f, .7f, 1f)) for (face in faces) {
+        for (style in Style.entries - Style.LINE) for (set in 0 until SETS) for (progress in listOf(0f, .35f, .7f, 1f)) for (face in faces)
+        // In the landscapes, what is behind the words changes with the size.
+        for ((w, h) in if (style == Style.HORIZON) sizes else listOf(sizes[0], sizes[2], sizes[4])) {
             val (pen, picture) = proof(style, set, face.copy(progress = progress), w, h, silent = true)
             for (t in pen.texts) {
                 // Without the last pixel on each side: what is averaged under it is not behind the text any more.
