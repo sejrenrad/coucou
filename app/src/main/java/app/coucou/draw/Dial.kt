@@ -3,6 +3,7 @@ package app.coucou.draw
 import android.graphics.Color
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -34,28 +35,36 @@ object Dial : Art {
             val y = -cos(angle).toFloat() * r
             canvas.drawLine(place.x + x * .79f, place.y + y * .79f, place.x + x * .92f, place.y + y * .92f, stroke(if (i < lit) gone else coming, r * .034f))
         }
-        centre(face, place.x, place.y, r * 1.36f, fonts.outfit(400, -.05f), fonts.outfit(500), r * .92f, letters)
+        // The letters stay inside the ring.
+        centre(place.face, place.x, place.y, fonts.outfit(400, -.05f), fonts.outfit(500), r * .95f, letters) { box ->
+            hypot(max(place.x - box.left, box.right - place.x), max(place.y - box.top, box.bottom - place.y)) < r * .745f
+        }
         place.write()
     }
 }
 
-/** A round picture, and the words that go with it. */
-class Medal(val x: Float, val y: Float, val radius: Float, val write: () -> Unit)
+/** A round picture, what is written inside it, and the words that go with it. */
+class Medal(val x: Float, val y: Float, val radius: Float, val face: Face, val write: () -> Unit)
 
 /** Finds the place of a round picture, with the words on the wallpaper: under it, or beside it when the widget is wide. */
-fun Pen.medal(face: Face): Medal {
+fun Pen.medal(face: Face): Medal = medal(face, face.captions).let {
+    // In a very small one there is only room for the number: its unit goes with the words.
+    if (it.radius >= 30 || face.unit.isEmpty()) it else medal(face.copy(unit = ""), face.sentences)
+}
+
+private fun Pen.medal(face: Face, texts: List<String>): Medal {
     // Room for the shadow.
     val edge = 4f
     val words = fonts.figtree(600)
     if (wide) {
         val radius = min(h / 2 - edge, w * .32f)
         val left = 2 * (radius + edge) + 9
-        val block = fit(face.captions, words, small * 1.08f, w - left - 2, 3)
-        return Medal(radius + edge, h / 2, radius) { block(block, left, (h - block.height) / 2, words, Color.WHITE, shadow = true) }
+        val block = fit(texts, words, small * 1.08f, w - left - 2, 3)
+        return Medal(radius + edge, h / 2, radius, face) { block(block, left, (h - block.height) / 2, words, Color.WHITE, shadow = true) }
     }
-    val block = fit(face.captions, words, small, w - 4, if (h / w > 1.2f) 2 else 1)
+    val block = fit(texts, words, small, w - 4, if (h / w > 1.2f) 2 else 1)
     val gap = 6f
     val radius = min(w / 2 - edge, (h - block.height - gap - edge) / 2)
     val top = (h - 2 * radius - gap - block.height) / 2
-    return Medal(w / 2, top + radius, radius) { block(block, w / 2, top + 2 * radius + gap, words, Color.WHITE, Side.MIDDLE, shadow = true) }
+    return Medal(w / 2, top + radius, radius, face) { block(block, w / 2, top + 2 * radius + gap, words, Color.WHITE, Side.MIDDLE, shadow = true) }
 }

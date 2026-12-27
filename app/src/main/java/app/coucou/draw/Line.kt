@@ -30,8 +30,9 @@ object Line : Art {
         val unitSize = (18 * u).coerceIn(12f, 30f)
         val block = fit(face.captions, words, small * 1.12f, long, if (wide && h < 140) 1 else 2)
         val body = number.ink(face.number)
+        val label = light.ink(face.unit)
         val before = if (face.before.isEmpty()) 0f else unitSize * 1.25f
-        val beside = if (wide && face.unit.isNotEmpty()) (light.width(face.unit) + .5f) * unitSize else 0f
+        val beside = if (wide && face.unit.isNotEmpty()) (label.width() + .45f) * unitSize else 0f
         val under = if (wide || face.unit.isEmpty()) 0f else unitSize * 1.35f
         val gap = 14 * min(u, 1.3f)
         val size = minOf(
@@ -44,7 +45,7 @@ object Line : Art {
         val base = roof - body.top * size
         text(face.before, margin, roof - unitSize * .42f, unitSize, light, letters, shadow = white)
         text(face.number, margin - body.left * size, base, size, number, letters, shadow = white)
-        if (wide) text(face.unit, margin + body.width() * size + unitSize * .35f, base, unitSize, light, letters, shadow = white)
+        if (wide) text(face.unit, margin + body.width() * size + unitSize * (.45f - label.left), base, unitSize, light, letters, shadow = white)
         else text(face.unit, margin, floor + unitSize * 1.15f, unitSize, light, letters, shadow = white)
 
         val y = floor + under + gap * .62f

@@ -55,15 +55,18 @@ object DotMatrix : Art {
         val margin = (15 * u).coerceIn(11f, 34f)
         val words = fonts.figtree(600)
         val size = small * 1.04f
-        val block = fit(face.sentences, words, size, w - 2 * margin, if (wide && h < 140) 1 else 2)
+        // In a low widget, the words go beside the lights.
+        val beside = h < 75 && w > 200
+        val long = if (beside) w * .45f else w - 2 * margin
+        val block = fit(face.sentences, words, size, if (beside) w - long - 3 * margin else long, if (beside) 3 else if (wide && h < 140) 1 else 2)
         val above = if (face.before.isEmpty()) 0f else size * 1.35f
-        val high = h - 2 * margin - above - block.height - margin * .5f
+        val high = h - 2 * margin - above - if (beside) 0f else block.height + margin * .5f
         val number = lights(face.number)
         // Short numbers do not take the whole width, and there are always two rows more than the letters.
-        val step = min((w - 2 * margin) / max(number[0].length, 13), high / (ROWS + 2))
-        val columns = ((w - 2 * margin) / step + .01f).toInt()
+        val step = min(long / max(number[0].length, 13), high / (ROWS + 2))
+        val columns = (long / step + .01f).toInt()
         val rows = (high / step + .01f).toInt()
-        val left = (w - columns * step) / 2
+        val left = margin + (long - columns * step) / 2
         val under = max(0, (rows - 1 - ROWS) / 2)
         val gone = max(1, (columns * face.progress).roundToInt())
         canvas.drawColor(panel)
@@ -76,7 +79,8 @@ object DotMatrix : Art {
             canvas.drawCircle(left + (x + .5f) * step, margin + above + (y + .5f) * step, step * .42f, ink(color))
         }
         text(face.before, margin, margin + size * .8f, size, words, on)
-        block(block, margin, h - margin - block.height, words, on)
+        if (beside) block(block, long + 2 * margin, (h - block.height) / 2, words, on)
+        else block(block, margin, h - margin - block.height, words, on)
         corners()
     }
 

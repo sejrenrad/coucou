@@ -32,8 +32,10 @@ object Eclipse : Art {
         val margin = (15 * u).coerceIn(11f, 34f)
         val away = 1 - face.progress
         canvas.drawColor(back)
-        val texts = if (wide) {
-            val radius = h * .32f
+        val texts = if (bare) {
+            written(w - 2 * margin, margin * .8f, 65 * u, margin)
+        } else if (wide) {
+            val radius = min(h * .32f, w * .2f)
             val x = w - radius - margin * 1.15f
             disc(x, h / 2, radius, first)
             disc(x + away * (radius * 1.35f + margin * 1.15f), h / 2, radius, second)

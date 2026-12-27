@@ -74,9 +74,13 @@ class PicturesTest {
         return pen to bitmap
     }
 
-    private fun report(problems: List<String>) {
-        if (problems.isNotEmpty()) fail("${problems.size} problems:\n" + problems.take(60).joinToString("\n"))
+    private fun report(name: String, problems: List<String>) {
+        if (problems.isEmpty()) return
+        file("problems-$name.txt").writeText(problems.joinToString("\n"))
+        fail("${problems.size} problems:\n" + problems.take(40).joinToString("\n"))
     }
+
+    private fun file(name: String) = File(System.getProperty("pictures") ?: "build/pictures", name).apply { parentFile!!.mkdirs() }
 
     private val drawnOnWallpaper = setOf(Style.DIAL, Style.BLOOM, Style.LINE)
 
@@ -104,7 +108,7 @@ class PicturesTest {
                 }
             }
         }
-        report(problems)
+        report("places", problems)
     }
 
     @Test fun `at the usual sizes nothing is cut short, and the number is what one sees first`() {
@@ -119,7 +123,7 @@ class PicturesTest {
             val others = texts.filter { it.text != face.number }.maxOfOrNull { it.box.height() } ?: 0f
             if (number < 1.15f * others) problems += "$where: the number is $number dp high, and the words $others dp"
         }
-        report(problems)
+        report("sizes", problems)
     }
 
     @Test fun `the words can be read on every set of colours`() {
@@ -145,7 +149,34 @@ class PicturesTest {
                 if (contrast < needed) problems += "$style $set, ${w.toInt()}×${h.toInt()}, progress $progress: “${t.text}” has a contrast of %.1f".format(contrast)
             }
         }
-        report(problems)
+        report("contrasts", problems)
+    }
+
+    // ---- For the website
+
+    /** The same wait in every style, from its first day to the last: tools/site.sh takes these strips. */
+    @Test fun `strips of a whole wait`() {
+        val left = listOf(30L, 26L, 22L, 18L, 14L, 11L, 8L, 5L, 3L, 1L, 0L)
+        val sets = mapOf(
+            Style.HORIZON to 0, Style.HALO to 0, Style.MOSAIC to 0, Style.TIDE to 1, Style.BEADS to 0,
+            Style.ECLIPSE to 0, Style.DIAL to 3, Style.MATRIX to 2, Style.BLOOM to 5, Style.LINE to 1,
+        )
+        val scale = 1.5f
+        val width = WIDTH * scale
+        for ((language, words) in listOf("en" to "the holidays", "fr" to "les vacances")) for (style in Style.entries) {
+            val context = Samples.context(language)
+            val strip = Bitmap.createBitmap((width * left.size).toInt(), (HEIGHT * scale).toInt(), Bitmap.Config.ARGB_8888)
+            left.forEachIndexed { i, days ->
+                val counter = Counter("site", day = Samples.today.toEpochDay() + days, words = words, from = Samples.today.toEpochDay() + days - 30)
+                val face = Words(context).face(counter, Samples.today)
+                Canvas(strip).drawBitmap(picture(context, face, style, sets.getValue(style), WIDTH, HEIGHT, scale), i * width, 0f, null)
+            }
+            save(strip, "strips/$language/${style.name.lowercase()}")
+        }
+    }
+
+    private fun save(picture: Bitmap, name: String) {
+        file("$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     // ---- To be looked at
@@ -171,8 +202,7 @@ class PicturesTest {
             }
             y += row.maxOf { it.h } + gap
         }
-        val folder = File(System.getProperty("pictures") ?: "build/pictures").apply { mkdirs() }
-        File(folder, "$name.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        save(sheet, name)
     }
 
     @Test fun `sheets of everything a widget can say`() {

@@ -1,8 +1,10 @@
 package app.coucou.draw
 
 import android.graphics.Path
+import android.graphics.Region
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** A cut-out shape that opens from its heart. */
@@ -29,8 +31,11 @@ object Bloom : Art {
         )
     }
 
-    /** The width that the number can take in each shape, and how much lower it goes. */
-    private val rooms = listOf(1.42f to 0f, 1.5f to 0f, 1.36f to .05f, 1.3f to .03f, 1.42f to 0f, 1.36f to 0f)
+    /** The same ones, to know what is inside. */
+    private val insides by lazy { shapes.map { path -> Region().apply { setPath(path, Region(-100, -100, 100, 100)) } } }
+
+    /** How much lower the number goes in each shape. */
+    private val lower = floatArrayOf(0f, 0f, .05f, .03f, 0f, 0f)
 
     private fun petals(count: Int, depth: Float) = Path().apply {
         for (i in 0 until 240) {
@@ -47,7 +52,6 @@ object Bloom : Art {
 
     override fun draw(pen: Pen, face: Face, set: Int) = with(pen) {
         val (color, heart, letters) = sets[set]
-        val (width, lower) = rooms[set]
         val place = medal(face)
         val r = place.radius
         fun shape(size: Float, paint: android.graphics.Paint) {
@@ -60,7 +64,13 @@ object Bloom : Art {
         // The blur of a shadow is measured before the shape is scaled.
         shape(r, ink(color).shadow(400 / r, 150 / r, .3f))
         shape(r * (.5f + .38f * face.progress), ink(heart))
-        centre(face, place.x, place.y + r * lower, r * width, fonts.gabarito(800, -.035f), fonts.gabarito(700), r * 1.02f, letters)
+        fun inside(x: Float, y: Float) = insides[set].contains(((x - place.x) * 100 / r).roundToInt(), ((y - place.y) * 100 / r).roundToInt())
+        val edge = r * .05f
+        centre(place.face, place.x, place.y + r * lower[set], fonts.gabarito(800, -.035f), fonts.gabarito(700), r * 1.06f, letters) { box ->
+            listOf(box.left - edge, box.centerX(), box.right + edge).all { x ->
+                listOf(box.top - edge, box.centerY(), box.bottom + edge).all { y -> inside(x, y) }
+            }
+        }
         place.write()
     }
 }

@@ -26,8 +26,8 @@ const val SMALLEST = 9.5f
 
 enum class Side { LEFT, MIDDLE }
 
-/** Some lines of text of the same size. */
-class Block(val size: Float, val lines: List<String>, val step: Float) {
+/** Some lines of text of the same size. [width] is the one of the longest. */
+class Block(val size: Float, val lines: List<String>, val step: Float, val width: Float) {
     val height = lines.size * size * step
 }
 
@@ -40,6 +40,12 @@ open class Pen(val canvas: Canvas, val w: Float, val h: Float, val fonts: Fonts,
     /** The words go beside the number rather than under it. */
     val wide = w / h > 1.2f
     val tiny = w < 112
+
+    /** There is only room for the words, without a picture beside them. */
+    val bare = wide && (w < 130 || h < 75 && w < 200)
+
+    /** The most lines that the words can take without making the number too small. */
+    val most = if (h < 75 || !wide && !tiny) 2 else 3
 
     /** The size of everything, compared with a widget of 2 × 2 cells. */
     val u = min(w / 176, h / (if (wide) 118 else 222))
@@ -105,70 +111,87 @@ open class Pen(val canvas: Canvas, val w: Float, val h: Float, val fonts: Fonts,
             text(line, x, top + block.size * (.95f + block.step * i), block.size, font, color, side, shadow)
         }
 
-    /** The first of these texts that fits in the box, as big as it can be. If none does, the last one is cut short. */
+    /**
+     * The first of these texts that fits in the box, as big as it can be: one line less is worth slightly smaller letters.
+     * If none fits, the last one is cut short.
+     */
     fun fit(texts: List<String>, font: Font, largest: Float, width: Float, lines: Int, step: Float = 1.2f): Block {
+        val biggest = max(largest, SMALLEST)
+        fun block(size: Float, cut: List<String>) = Block(size, cut, step, (cut.maxOfOrNull(font::width) ?: 0f) * size)
         for (text in texts) {
-            var size = max(largest, SMALLEST)
-            while (size >= SMALLEST) {
-                val cut = wrap(text, font, width / size)
-                if (cut.size <= lines && cut.all { font.width(it) * size <= width }) return Block(size, balance(text, font, width / size, cut.size), step)
-                size -= .5f
-            }
+            val sizes = (1..lines).mapNotNull { largestFor(text, font, biggest, width, it) }
+            val size = sizes.firstOrNull { it >= biggest * .88f } ?: sizes.maxOrNull() ?: continue
+            return block(size, balance(text, font, width / size, wrap(text, font, width / size).size))
         }
         val room = width / SMALLEST
         val cut = wrap(texts.last(), font, room)
         val kept = if (cut.size > lines) cut.take(lines - 1) + cut.drop(lines - 1).joinToString(" ") else cut
-        return Block(SMALLEST, kept.map { shorten(it, font, room) }, step)
+        return block(SMALLEST, kept.map { shorten(it, font, room) })
     }
 
+    private fun largestFor(text: String, font: Font, biggest: Float, width: Float, lines: Int): Float? =
+        (generateSequence(biggest) { it - .5f }.takeWhile { it > SMALLEST } + SMALLEST).firstOrNull { size ->
+            val cut = wrap(text, font, width / size)
+            cut.size <= lines && cut.all { font.width(it) * size <= width }
+        }
+
     /**
-     * The number at the bottom left, its unit beside it, and the words under them. Without enough room, the unit goes under the
-     * number. Everything is written upwards from [bottom], and never higher than [top].
+     * The number at the bottom left, its unit beside it, and the words under them. Beside a small number the unit could not be
+     * read: it goes with the words. Everything is written upwards from [bottom], and never higher than [top].
      */
     fun stack(
         face: Face, x: Float, bottom: Float, width: Float, top: Float, color: Int,
-        number: Font, unit: Font, words: Font, size: Float, unitPart: Float, small: Float = this.small, lines: Int = if (wide) 3 else 2,
+        number: Font, unit: Font, words: Font, size: Float, unitPart: Float, small: Float = this.small,
     ): Texts {
-        val block = fit(face.captions, words, small, width, lines)
-        val floor = bottom - block.height - small * .3f
         val body = number.ink(face.number)
+        val label = unit.ink(face.unit)
         val deep = number.depth(face.number)
-        val unitSize = small * 1.2f
-        val above = if (face.before.isEmpty()) 0f else .44f
-        val beside = if (face.unit.isEmpty()) 0f else GAP + unit.width(face.unit) * unitPart
-        val high = deep - body.top + above
-        var big = min(size, (floor - top) / high)
-        val fitting = width / (body.width() + beside)
-        val under = beside > 0 && (tiny || wide) && fitting < big * .8f
-        big = if (under) minOf(big, width / body.width(), (floor - top - unitSize * 1.15f) / high) else min(big, fitting)
-        val base = floor - deep * big - if (under) unitSize * 1.15f else 0f
+        val gap = small * .3f
+        val beforeSize = if (face.before.isEmpty()) 0f else small
+        fun plan(texts: List<String>, beside: Float): Pair<Block, Float> {
+            val block = fit(texts, words, small, width, most)
+            val room = bottom - block.height - gap - beforeSize * 1.3f - top
+            return block to minOf(size, room / (deep - body.top), width / (body.width() + beside))
+        }
+        val together = plan(face.sentences, 0f)
+        val beside = plan(face.captions, GAP + label.width() * unitPart)
+        val apart = face.unit.isNotEmpty() && beside.second * unitPart >= 11 && beside.second >= together.second * .8f
+        val (block, big) = if (apart) beside else together
+        val base = bottom - block.height - gap - deep * big
         val roof = base + body.top * big
-        val beforeSize = min(small * 1.15f, big * .36f)
-        return Texts(if (above == 0f) roof else roof - beforeSize * 1.25f) {
+        return Texts(roof - beforeSize * 1.3f) {
             block(block, x, bottom - block.height, words, color)
             text(face.number, x - body.left * big + small * .05f, base, big, number, color)
-            if (under) text(face.unit, x, floor - unitSize * .22f, unitSize, unit, color)
-            else text(face.unit, x + (body.width() + GAP) * big, base, big * unitPart, unit, color)
+            if (apart) text(face.unit, x + (body.width() + GAP) * big - label.left * big * unitPart, base, big * unitPart, unit, color)
             text(face.before, x, roof - beforeSize * .45f, beforeSize, unit, color)
         }
     }
 
-    /** The number with its unit under it, around a point. */
-    fun centre(face: Face, x: Float, y: Float, width: Float, number: Font, unit: Font, largest: Float, color: Int) {
+    /** The number around a point, with its unit under it, as big as [holds] allows: it says whether a box is inside the shape. */
+    fun centre(face: Face, x: Float, y: Float, number: Font, unit: Font, largest: Float, color: Int, holds: (RectF) -> Boolean) {
         val body = number.ink(face.number)
-        val size = min(largest, width / body.width())
         val unitSize = if (face.unit.isEmpty()) 0f else max(SMALLEST, largest * .27f)
         val beforeSize = if (face.before.isEmpty()) 0f else max(SMALLEST, largest * .25f)
-        val top = y - (body.height() * size + unitSize * 1.1f + beforeSize * 1.35f) / 2
-        val roof = top + beforeSize * 1.35f
-        text(face.before, x, top + beforeSize * .8f, beforeSize, unit, color, Side.MIDDLE)
+        var size = largest
+        var roof: Float
+        do {
+            size *= .97f
+            roof = y - (body.height() * size + unitSize * 1.1f - beforeSize * 1.35f) / 2
+            fun box(text: String, base: Float, letters: Float) = unit.ink(text).let {
+                RectF(x - it.width() * letters / 2, base + it.top * letters, x + it.width() * letters / 2, base + it.bottom * letters)
+            }
+            val inside = holds(RectF(x - body.width() * size / 2, roof, x + body.width() * size / 2, roof + body.height() * size)) &&
+                (unitSize == 0f || holds(box(face.unit, roof + body.height() * size + unitSize * 1.02f, unitSize))) &&
+                (beforeSize == 0f || holds(box(face.before, roof - beforeSize * .55f, beforeSize)))
+        } while (!inside && size > largest * .3f)
+        text(face.before, x, roof - beforeSize * .55f, beforeSize, unit, color, Side.MIDDLE)
         text(face.number, x - body.centerX() * size, roof - body.top * size, size, number, color)
         text(face.unit, x, roof + body.height() * size + unitSize * 1.02f, unitSize, unit, color, Side.MIDDLE)
     }
 
     private companion object {
         /** Between a number and its unit, compared with the size of the number. */
-        const val GAP = .14f
+        const val GAP = .16f
 
         val GRAIN: Bitmap by lazy {
             val dice = Dice(7)
@@ -181,8 +204,8 @@ open class Pen(val canvas: Canvas, val w: Float, val h: Float, val fonts: Fonts,
     }
 }
 
-/** How far a big text goes under its line. The comma of 7,304 does not count, and neither do the round digits, which only just do. */
-fun Font.depth(text: String): Float = ink(text.filter(Char::isLetterOrDigit)).bottom.takeIf { it > .04f } ?: 0f
+/** How far a big text goes under its line, because of a J or of a comma. The round digits only just do: they do not count. */
+fun Font.depth(text: String): Float = ink(text).bottom.takeIf { it > .04f } ?: 0f
 
 /** Cuts a text into lines of this width. A no-break space is never cut. */
 internal fun wrap(text: String, font: Font, width: Float): List<String> {

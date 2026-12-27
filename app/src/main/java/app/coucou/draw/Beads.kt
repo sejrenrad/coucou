@@ -24,7 +24,7 @@ object Beads : Art {
         val margin = (16 * u).coerceIn(11f, 36f)
         val left = if (wide) w * .52f else margin
         val texts = stack(
-            face, margin, h - margin + 1, if (wide) left - margin * 1.9f else w - 2 * margin, if (wide) margin * .8f else h * .3f, gone,
+            face, margin, h - margin + 1, if (wide && !bare) left - margin * 1.9f else w - 2 * margin, if (wide) margin * .8f else h * .3f, gone,
             number = fonts.outfit(500, -.045f), unit = fonts.outfit(500), words = fonts.figtree(600),
             size = if (wide) 57 * u else 50 * u, unitPart = .38f,
         )
@@ -40,7 +40,7 @@ object Beads : Art {
             columns = (2..80).firstOrNull { ceil(beads / it.toFloat()) * long / it <= room + .5f } ?: 0
             if (columns > 0 && long / columns >= 5.4f) break
         }
-        if (columns > 0 && long / columns >= 4f) {
+        if (!bare && columns > 0 && long / columns >= 4f) {
             val step = long / columns
             val top = if (wide) (h - ceil(beads / columns.toFloat()) * step) / 2 else margin
             val now = min(beads - 1, (beads * face.progress).toInt())

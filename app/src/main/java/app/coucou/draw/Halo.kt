@@ -28,13 +28,21 @@ object Halo : Art {
         val size: Float
         val x: Float
         val y: Float
+        // Where the outside comes back behind the words, which must stay easy to read.
+        var veil = .62f to 1f
         val write: () -> Unit
         if (wide) {
             size = min(w * .44f / body.width(), (h - 2 * margin - beforeSize * 1.3f) / body.height())
-            x = margin + body.width() * size / 2
+            val gap = max(10f, 14 * u)
+            val column = max(body.width() * size, fonts.serifItalic.width(face.before) * beforeSize)
+            val block = fit(face.captions, words, small, w - 2 * margin - column - gap, most)
+            // The number and the words together are in the middle of the widget.
+            val beside = max(block.width, fonts.serifItalic.width(face.unit) * unitSize * 1.12f)
+            val start = max(margin, (w - column - gap - beside) / 2)
+            x = start + column / 2
             y = h / 2 + beforeSize * .6f
-            val left = margin + body.width() * size + max(10f, 14 * u)
-            val block = fit(face.captions, words, small, w - left - margin, 3)
+            val left = start + column + gap
+            veil = (left - gap) / w to min(1f, (left + beside * .4f) / w)
             val top = (h - block.height - unitSize * 1.15f) / 2
             write = {
                 text(face.unit, left, top + unitSize * .85f, unitSize * 1.12f, fonts.serifItalic, letters)
@@ -57,9 +65,9 @@ object Halo : Art {
         canvas.drawPaint(
             ink(radial(x, y, reach, 0f to heart, .26f to mix(heart, middle, .35f), .44f to middle, .62f to ring, .8f to mix(ring, outside, .62f), 1f to outside)),
         )
-        // The outside comes back behind the words, which must stay easy to read.
-        val veil = arrayOf((if (wide) .42f else .62f) to outside.fade(0f), 1f to outside.fade(.78f))
-        canvas.drawPaint(ink(if (wide) linear(0f, 0f, w, 0f, *veil) else linear(0f, 0f, 0f, h, *veil)))
+        canvas.drawPaint(
+            ink(linear(0f, 0f, if (wide) w else 0f, if (wide) 0f else h, veil.first to outside.fade(0f), veil.second to outside.fade(.78f))),
+        )
         grain(.3f)
         text(face.number, x - body.centerX() * size, y - body.centerY() * size, size, fonts.serif, letters)
         text(face.before, x, y - body.height() * size / 2 - beforeSize * .42f, beforeSize, fonts.serifItalic, letters, Side.MIDDLE)

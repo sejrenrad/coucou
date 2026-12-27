@@ -18,11 +18,11 @@ object Tide : Art {
 
     override fun draw(pen: Pen, face: Face, set: Int) = with(pen) {
         val (dry, wet) = sets[set]
-        val flat = w / h > 2.4f
+        val flat = w / h > 2.4f || h < 75
         val margin = (13 * u).coerceIn(10f, 30f)
         val words = fonts.anybody(95, 700)
         val size = small * 1.1f
-        val side = if (flat) w * .38f else 0f
+        val side = if (!flat) 0f else if (w < 150) w * .47f else w * .38f
         val block = fit(face.sentences, words, size, if (flat) side - margin else w - 2 * margin, if (flat) 4 else 3, 1.16f)
         val above = if (face.before.isEmpty()) 0f else size * 1.25f
         val floor = h - margin - if (flat) 0f else block.height + margin * .55f
@@ -44,18 +44,25 @@ object Tide : Art {
         val taller = (room / (body.height() * big)).coerceAtMost(1.9f)
         val wider = if (low == 20) 1f else (long / (body.width() * big)).coerceAtMost(1.1f)
 
+        val blockTop = if (flat) (h - block.height) / 2 else h - margin - block.height
         fun layer(from: Float, to: Float, back: Int, letters: Int) {
             canvas.save()
             canvas.clipRect(0f, from, w, to)
             canvas.drawColor(back)
             text(face.before, margin, floor - body.height() * big * taller - size * .4f, size, words, letters)
-            block(block, if (flat) w - side else margin, if (flat) (h - block.height) / 2 else h - margin - block.height, words, letters)
+            block(block, if (flat) w - side else margin, blockTop, words, letters)
             canvas.translate(margin, floor)
             canvas.scale(wider, taller)
             text(face.number, -body.left * big, -body.bottom * big, big, number, letters)
             canvas.restore()
         }
-        val level = if (face.progress >= 1) 0f else (h * (1 - face.progress)).coerceIn(5f, h - 5)
+        // The small letters could not be read with the tide across them: it stops between two lines.
+        val beforeTop = floor - body.height() * big * taller - size * 1.2f
+        val lines = List(block.lines.size) { blockTop + block.size * (block.step * it + .1f) to blockTop + block.size * (block.step * (it + 1) + .1f) } +
+            listOfNotNull(if (face.before.isEmpty()) null else beforeTop to beforeTop + size * 1.1f)
+        val level = if (face.progress >= 1) 0f else (h * (1 - face.progress)).coerceIn(5f, h - 5).let { level ->
+            lines.find { level > it.first && level < it.second }?.let { if (level - it.first < it.second - level) it.first else it.second } ?: level
+        }
         layer(0f, level, dry, wet)
         layer(level, h, wet, dry)
         corners()

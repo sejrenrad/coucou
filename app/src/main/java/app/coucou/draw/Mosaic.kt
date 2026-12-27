@@ -1,7 +1,9 @@
 package app.coucou.draw
 
 import android.graphics.Path
+import kotlin.math.ceil
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Geometric tiles that take their colours one by one. */
@@ -45,8 +47,15 @@ object Mosaic : Art {
         val columns: Int
         val rows: Int
         val side: Float
+        // Where the first row begins: above the widget when only a part of it can be seen.
+        var top = 0f
         val texts: Texts
-        if (wide) {
+        if (bare) {
+            texts = written(w - 2 * margin, margin * .8f)
+            columns = 0
+            rows = 0
+            side = 0f
+        } else if (wide) {
             rows = if (h > 170) 4 else 3
             side = h / rows
             columns = max(1, (w * .44f / side).roundToInt())
@@ -55,7 +64,9 @@ object Mosaic : Art {
             texts = written(w - 2 * margin, h * .26f)
             columns = if (tiny) 3 else 4
             side = w / columns
-            rows = max(1, ((texts.top - margin * .7f) / side + .12f).toInt())
+            val room = texts.top - margin * .7f
+            rows = max(1, ceil(room / side - .3f).toInt())
+            top = min(0f, room - rows * side)
         }
 
         val dice = Dice(face.seed)
@@ -71,7 +82,7 @@ object Mosaic : Art {
             val under = dice.next(4)
             val over = (under + 1 + dice.next(3)) % 4
             canvas.save()
-            canvas.translate(w - (columns - i % columns) * side, i / columns * side)
+            canvas.translate(w - (columns - i % columns) * side, top + i / columns * side)
             canvas.scale(side / 100, side / 100)
             // A little larger than its place: no thin line between two tiles.
             canvas.drawRect(0f, 0f, 100.6f, 100.6f, ink(if (i in lit) palette[under] else mix(back, light, .075f)))
