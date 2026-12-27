@@ -134,7 +134,8 @@ class PicturesTest {
         for (style in Style.entries - Style.LINE) for (set in 0 until SETS) for ((w, h) in listOf(sizes[0], sizes[2], sizes[4])) for (progress in listOf(0f, .35f, .7f, 1f)) for (face in faces) {
             val (pen, picture) = proof(style, set, face.copy(progress = progress), w, h, silent = true)
             for (t in pen.texts) {
-                val box = RectF(t.box)
+                // Without the last pixel on each side: what is averaged under it is not behind the text any more.
+                val box = RectF(t.box).apply { inset(1f, 1f) }
                 if (t.onWallpaper || !box.intersect(t.shown) || box.width() < 2 || box.height() < 2) continue
                 val contrasts = mutableListOf<Double>()
                 for (y in box.top.toInt() until box.bottom.toInt() step 2) for (x in box.left.toInt() until box.right.toInt() step 2) {

@@ -20,7 +20,9 @@ object Horizon : Art {
         val glow: Int,
         val letters: Int,
         val swatch: Pair<Int, Int>,
-        /** Where the sun comes out, compared with the height of the widget. */
+        /** Under this, the words need a mist to be read. Compared with the height of the widget, like the next one. */
+        val haze: Float,
+        /** Where the sun comes out. */
         val ground: Float = .7f,
         /** What is in front of the sky. */
         val land: Pen.(Place) -> Unit,
@@ -39,12 +41,12 @@ object Horizon : Art {
     }
 
     private val scenes = listOf(
-        Scene(colors(0xFBAE62, 0xFF9678, 0xEF7090), rgb(0xFFF4D0), rgb(0xFFDF9A), rgb(0x43102F), rgb(0xFF9678) to rgb(0x7E2D68)) { dawn(it) },
-        Scene(colors(0x0A1238, 0x1D3370, 0x6283BF), rgb(0xF6F2DF), rgb(0xA9C1F0), Color.WHITE, rgb(0x1D3370) to rgb(0xF0F4FC)) { snow(it) },
-        Scene(colors(0x86C8EA, 0xBFE3EA, 0xF6F0CB), rgb(0xFFF9DF), rgb(0xFFF3B8), rgb(0x0F3648), rgb(0x86C8EA) to rgb(0x2F7A52)) { countryside(it) },
-        Scene(colors(0x5FC0DB, 0xA2DCE0, 0xFDE6B4), rgb(0xFFF9E2), rgb(0xFFF0BC), rgb(0x06304A), rgb(0x6FC8DD) to rgb(0x0C5F86), .67f) { sea(it) },
-        Scene(colors(0x12343D, 0x2A6C69, 0xB8D3A0), rgb(0xFBF3CB), rgb(0xE7EDB0), Color.WHITE, rgb(0x4C9183) to rgb(0x0B2E30)) { forest(it) },
-        Scene(colors(0x33256B, 0x84458C, 0xF09A7C), rgb(0xFFEBC9), rgb(0xFFC79A), Color.WHITE, rgb(0xE58A80) to rgb(0x33256B)) { dusk(it) },
+        Scene(colors(0xFBAE62, 0xFF9678, 0xEF7090), rgb(0xFFF4D0), rgb(0xFFDF9A), rgb(0x43102F), rgb(0xFF9678) to rgb(0x7E2D68), .5f) { dawn(it) },
+        Scene(colors(0x0A1238, 0x1D3370, 0x6283BF), rgb(0xF6F2DF), rgb(0xA9C1F0), Color.WHITE, rgb(0x1D3370) to rgb(0xF0F4FC), .5f) { snow(it) },
+        Scene(colors(0x86C8EA, 0xBFE3EA, 0xF6F0CB), rgb(0xFFF9DF), rgb(0xFFF3B8), rgb(0x0F3648), rgb(0x86C8EA) to rgb(0x2F7A52), .74f) { countryside(it) },
+        Scene(colors(0x5FC0DB, 0xA2DCE0, 0xFDE6B4), rgb(0xFFF9E2), rgb(0xFFF0BC), rgb(0x06304A), rgb(0x6FC8DD) to rgb(0x0C5F86), .67f, .67f) { sea(it) },
+        Scene(colors(0x12343D, 0x2A6C69, 0xB8D3A0), rgb(0xFBF3CB), rgb(0xE7EDB0), Color.WHITE, rgb(0x4C9183) to rgb(0x0B2E30), .5f) { forest(it) },
+        Scene(colors(0x33256B, 0x84458C, 0xF09A7C), rgb(0xFFEBC9), rgb(0xFFC79A), Color.WHITE, rgb(0xE58A80) to rgb(0x33256B), .54f) { dusk(it) },
     )
 
     override fun swatch(set: Int) = scenes[set].swatch
@@ -91,8 +93,8 @@ object Horizon : Art {
         val mist = if (letters == Color.WHITE) mix(top, middle, .5f) else middle
         val foot = (written.bottom + 2) / h
         if (wide) canvas.drawPaint(ink(linear(0f, 0f, w, 0f, 0f to mist.fade(.86f), .5f to mist.fade(.7f), .82f to mist.fade(0f))))
-        else if (foot > scene.ground - .14f) canvas.drawPaint(
-            ink(linear(0f, 0f, 0f, h, floor / h - .12f to mist.fade(0f), floor / h to mist.fade(.6f), foot to mist.fade(.86f), foot + .16f to mist.fade(0f))),
+        else if (foot > scene.haze) canvas.drawPaint(
+            ink(linear(0f, 0f, 0f, h, floor / h - .12f to mist.fade(0f), floor / h to mist.fade(.6f), foot to mist.fade(.86f), foot + .08f to mist.fade(0f))),
         )
         grain(.16f)
         text(face.before, margin, margin + beforeSize * .8f, beforeSize, words, letters)

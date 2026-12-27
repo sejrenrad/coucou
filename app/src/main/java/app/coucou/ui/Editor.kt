@@ -142,14 +142,20 @@ fun Editor(
             if (choosing) {
                 Button(onClick = onSave, Modifier.weight(1f).heightIn(min = 54.dp)) { Text(stringResource(R.string.use)) }
             } else {
-                OutlinedButton(onClick = { onSave(); onClose() }, Modifier.heightIn(min = 54.dp)) { Text(stringResource(R.string.save)) }
-                Button(
-                    onClick = {
-                        onSave()
-                        if (CounterWidget.pin(context, counter)) onClose() else byHand = true
-                    },
-                    Modifier.weight(1f).heightIn(min = 54.dp),
-                ) { Text(stringResource(R.string.pin)) }
+                val save: () -> Unit = { onSave(); onClose() }
+                val pin: () -> Unit = {
+                    onSave()
+                    if (CounterWidget.pin(context, counter)) onClose() else byHand = true
+                }
+                val tall = Modifier.heightIn(min = 54.dp)
+                // A new counter is there to become a widget. The others most often already have theirs.
+                if (isNew) {
+                    OutlinedButton(save, tall) { Text(stringResource(R.string.save)) }
+                    Button(pin, tall.weight(1f)) { Text(stringResource(R.string.pin)) }
+                } else {
+                    Button(save, tall) { Text(stringResource(R.string.save)) }
+                    OutlinedButton(pin, tall.weight(1f)) { Text(stringResource(R.string.pin)) }
+                }
             }
         }),
     ) {

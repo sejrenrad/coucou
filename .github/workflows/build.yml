@@ -67,6 +67,8 @@ jobs:
   pictures:
     name: Screenshots and website
     needs: [test, build]
+    # Also when a test fails: the pictures help to understand why. Nothing is published then.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

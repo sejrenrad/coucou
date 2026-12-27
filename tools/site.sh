@@ -25,5 +25,7 @@ card.paste(styles, (30, (630 - styles.height) // 2), styles)
 card.save("_site/card.jpg", quality=88)
 PY
 # A missing picture must stop the build, not show up as a hole in the page.
-for f in $(grep -ohE '(screenshots|strips)/[a-z0-9/]+\.webp|styles-[a-z]+\.webp' site/index.html README.md README.fr.md | sort -u); do test -s "_site/$f" || { echo "Missing: $f"; exit 1; }; done
+for f in $(grep -ohE '(screenshots|strips)/[a-z]+/[a-z]+\.webp|styles-[a-z]+\.webp' site/index.html README.md README.fr.md | sort -u); do
+  for g in "$f" "$(echo "$f" | sed 's#/en/#/fr/#')"; do test -s "_site/$g" || { echo "Missing: $g"; exit 1; }; done
+done
 echo "_site/ is ready, $(du -sh _site | cut -f1)"
