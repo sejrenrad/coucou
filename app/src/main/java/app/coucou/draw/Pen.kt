@@ -13,6 +13,7 @@ import android.graphics.PorterDuffXfermode
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.SweepGradient
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.core.graphics.ColorUtils
@@ -79,14 +80,27 @@ open class Pen(val canvas: Canvas, val w: Float, val h: Float, val fonts: Fonts,
     /** For what is drawn straight on the wallpaper. */
     fun Paint.shadow(blur: Float, down: Float, alpha: Float): Paint = apply { setShadowLayer(blur, 0f, down, Color.BLACK.fade(alpha)) }
 
-    /** A light film grain over what is already there: the colours look printed. */
-    fun grain(strength: Float) {
+    /** Erases what is already there instead of covering it. */
+    fun Paint.clear(): Paint = apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
+
+    /** A light film grain over what is already there, or only over a round picture: the colours look printed. */
+    fun grain(strength: Float, round: Medal? = null) {
         val shader = BitmapShader(GRAIN, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
         shader.setLocalMatrix(Matrix().apply { setScale(.6f, .6f) })
-        canvas.drawRect(0f, 0f, w, h, ink(shader).apply {
+        val paint = ink(shader).apply {
             alpha = (strength * 255).roundToInt()
             xfermode = PorterDuffXfermode(PorterDuff.Mode.OVERLAY)
-        })
+        }
+        if (round == null) canvas.drawRect(0f, 0f, w, h, paint) else canvas.drawCircle(round.x, round.y, round.radius - .4f, paint)
+    }
+
+    /** Keeps only what is drawn inside a shape, or outside it. The edges are smooth, when those of a clip would have steps. */
+    open fun cut(shape: Path, inside: Boolean = true, draw: () -> Unit) {
+        val layer = canvas.saveLayer(null, null)
+        draw()
+        val rest = Path(shape).apply { fillType = if (inside) Path.FillType.INVERSE_WINDING else Path.FillType.WINDING }
+        canvas.drawPath(rest, ink(Color.BLACK).clear())
+        canvas.restoreToCount(layer)
     }
 
     /** Rounds the corners of a picture that fills the whole widget. */
@@ -96,7 +110,7 @@ open class Pen(val canvas: Canvas, val w: Float, val h: Float, val fonts: Fonts,
             addRoundRect(0f, 0f, w, h, radius, radius, Path.Direction.CW)
             fillType = Path.FillType.INVERSE_WINDING
         }
-        canvas.drawPath(outside, ink(Color.BLACK).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
+        canvas.drawPath(outside, ink(Color.BLACK).clear())
     }
 
     // ---- Texts
@@ -173,7 +187,9 @@ open class Pen(val canvas: Canvas, val w: Float, val h: Float, val fonts: Fonts,
     }
 
     /** The number around a point, with its unit under it, as big as [holds] allows: it says whether a box is inside the shape. */
-    fun centre(face: Face, x: Float, y: Float, number: Font, unit: Font, largest: Float, color: Int, holds: (RectF) -> Boolean) {
+    fun centre(
+        face: Face, x: Float, y: Float, number: Font, unit: Font, largest: Float, color: Int, shadow: Boolean = false, holds: (RectF) -> Boolean,
+    ) {
         val body = number.ink(face.number)
         val unitSize = if (face.unit.isEmpty()) 0f else max(SMALLEST, largest * .27f)
         val beforeSize = if (face.before.isEmpty()) 0f else max(SMALLEST, largest * .25f)
@@ -189,9 +205,9 @@ open class Pen(val canvas: Canvas, val w: Float, val h: Float, val fonts: Fonts,
                 (unitSize == 0f || holds(box(face.unit, roof + body.height() * size + unitSize * 1.02f, unitSize))) &&
                 (beforeSize == 0f || holds(box(face.before, roof - beforeSize * .55f, beforeSize)))
         } while (!inside && size > largest * .3f)
-        text(face.before, x, roof - beforeSize * .55f, beforeSize, unit, color, Side.MIDDLE)
-        text(face.number, x - body.centerX() * size, roof - body.top * size, size, number, color)
-        text(face.unit, x, roof + body.height() * size + unitSize * 1.02f, unitSize, unit, color, Side.MIDDLE)
+        text(face.before, x, roof - beforeSize * .55f, beforeSize, unit, color, Side.MIDDLE, shadow)
+        text(face.number, x - body.centerX() * size, roof - body.top * size, size, number, color, shadow = shadow)
+        text(face.unit, x, roof + body.height() * size + unitSize * 1.02f, unitSize, unit, color, Side.MIDDLE, shadow)
     }
 
     private companion object {
@@ -255,6 +271,11 @@ fun linear(x0: Float, y0: Float, x1: Float, y1: Float, vararg stops: Pair<Float,
 fun radial(x: Float, y: Float, radius: Float, vararg stops: Pair<Float, Int>): Shader = RadialGradient(
     x, y, radius, IntArray(stops.size) { stops[it].second }, FloatArray(stops.size) { stops[it].first }, Shader.TileMode.CLAMP,
 )
+
+/** Colours that turn clockwise around a point, from this angle: in degrees, and 0 is the top. */
+fun sweep(x: Float, y: Float, from: Float, vararg stops: Pair<Float, Int>): Shader =
+    SweepGradient(x, y, IntArray(stops.size) { stops[it].second }, FloatArray(stops.size) { stops[it].first })
+        .apply { setLocalMatrix(Matrix().apply { setRotate(from - 90, x, y) }) }
 
 /** A shape written like in an SVG file. */
 fun shape(svg: String): Path = PathParser().parsePathString(svg).toPath().asAndroidPath()

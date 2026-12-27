@@ -1,4 +1,4 @@
-<p align="center"><img src="https://sejrenrad.github.io/coucou/icon.png" width="112" alt="L'icône de Coucou : un coucou fait de formes simples"></p>
+<p align="center"><img src="https://sejrenrad.github.io/coucou/icon.png" width="112" alt="L'icône de Coucou : un coucou gris sort d'un anneau et fait signe"></p>
 
 <h1 align="center">Coucou</h1>
 
@@ -8,12 +8,13 @@ De petits widgets pour Android qui comptent les jours avant une date, ou depuis 
 
 **[Voir le site](https://sejrenrad.github.io/coucou/)** · **[Télécharger pour Android](../../releases/latest/download/Coucou.apk)** · [toutes les versions](../../releases)
 
-<p align="center"><img src="https://sejrenrad.github.io/coucou/styles-fr.webp" width="860" alt="Dix widgets, un dans chaque style"></p>
+<p align="center"><img src="https://sejrenrad.github.io/coucou/styles-fr.webp" width="760" alt="Vingt-cinq widgets, un dans chaque style"></p>
 
 <p align="center">
-<img src="https://sejrenrad.github.io/coucou/screenshots/fr/home.webp" width="220" alt="Un écran d'accueil avec plusieurs widgets">
-<img src="https://sejrenrad.github.io/coucou/screenshots/fr/editor.webp" width="220" alt="Le réglage d'un compteur">
-<img src="https://sejrenrad.github.io/coucou/screenshots/fr/board.webp" width="220" alt="Tous les compteurs dans l'appli">
+<img src="https://sejrenrad.github.io/coucou/screenshots/fr/home.webp" width="196" alt="Un écran d'accueil avec plusieurs widgets">
+<img src="https://sejrenrad.github.io/coucou/screenshots/fr/more.webp" width="196" alt="Une deuxième page de widgets, avec d'autres styles">
+<img src="https://sejrenrad.github.io/coucou/screenshots/fr/editor.webp" width="196" alt="Le réglage d'un compteur">
+<img src="https://sejrenrad.github.io/coucou/screenshots/fr/board.webp" width="196" alt="Tous les compteurs dans l'appli">
 </p>
 
 ## Ce qu'elle fait
@@ -38,7 +39,9 @@ L'appli est en français et en anglais, et suit la langue du téléphone.
 
 ## Les styles
 
-Chaque style a six jeux de couleurs, et sa façon de montrer que le jour approche :
+Chaque style a six jeux de couleurs, et sa façon de montrer que le jour approche. Il y en a trois familles.
+
+Les **tableaux** remplissent le widget :
 
 | | |
 |---|---|
@@ -48,10 +51,35 @@ Chaque style a six jeux de couleurs, et sa façon de montrer que le jour approch
 | Marée | la couleur monte à travers le nombre |
 | Perles | une perle par jour, et celle d'aujourd'hui en couleur |
 | Éclipse | deux disques se rejoignent |
-| Cadran | soixante traits s'allument |
 | Matrice | la dernière rangée d'un panneau de lumières se remplit |
+
+Les **cadrans** sont ronds, avec les mots posés sur le fond d'écran :
+
+| | |
+|---|---|
+| Cercle | rien qu'un cercle qui se referme, et le fond d'écran au travers |
+| Cadran | soixante traits s'allument |
+| Anneau | un anneau épais se referme |
+| Radar | un faisceau fait le tour |
+| Lune | de la nouvelle lune à la pleine lune |
+| Bulle | elle se remplit, avec de petites vagues |
+| Aiguille | une seule aiguille fait le tour, et le nombre lui sert de contrepoids |
+| Segments | douze blocs s'allument |
 | Fleur | la fleur s'ouvre depuis le cœur |
+
+Les **épures** ne sont que des lettres et des traits, à même le fond d'écran :
+
+| | |
+|---|---|
 | Épure | un trait s'allonge sous des lettres fines |
+| Crescendo | les lettres s'épaississent chaque jour |
+| Contour | le contour du nombre se remplit |
+| Onde | les jours passés font des vagues |
+| Règle | un repère avance sur une règle |
+| Orbite | une planète fait le tour du nombre |
+| Écho | le contour du nombre se propage autour de lui |
+| Marge | un trait monte dans la marge |
+| Cadre | un cadre fin se referme |
 
 ## Vos données
 

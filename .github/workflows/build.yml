@@ -120,12 +120,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with: { name: Coucou }
-      - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", V: "v${{ needs.build.outputs.version }}" }
+      - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", V: "v${{ needs.build.outputs.version }}", NEWS: "${{ github.event.head_commit.message }}" }
         run: |
           if gh release view "$V" > /dev/null 2>&1; then echo "::notice::$V is already released. Raise both numbers in version.properties to release another one."; exit 0; fi
           sha256sum Coucou.apk | tee Coucou.apk.sha256
-          gh release create "$V" Coucou.apk Coucou.apk.sha256 --target "$GITHUB_SHA" --title "Coucou ${V#v}" --generate-notes \
-            --notes "Download **Coucou.apk** on your phone (Android 8 or later) and open it. It installs over an earlier version and keeps your counters and widgets."
+          # What is new: the message of the commit that raised the version, without its title.
+          notes=$(printf '%s\n' "$NEWS" | tail -n +3; printf '\n%s' "Download **Coucou.apk** on your phone (Android 8 or later) and open it. It installs over an earlier version and keeps your counters and widgets.")
+          gh release create "$V" Coucou.apk Coucou.apk.sha256 --target "$GITHUB_SHA" --title "Coucou ${V#v}" --generate-notes --notes "$notes"
 
   website:
     name: Website

@@ -21,7 +21,7 @@ for png in made.rglob("*.png"):
 styles = Image.open(made / "styles-en.png")
 styles = styles.resize((1140, round(1140 * styles.height / styles.width)), Image.LANCZOS)
 card = Image.new("RGB", (1200, 630), "#14183a")
-card.paste(styles, (30, (630 - styles.height) // 2), styles)
+card.paste(styles, (30, 30), styles)
 card.save("_site/card.jpg", quality=88)
 PY
 # A missing picture must stop the build, not show up as a hole in the page.

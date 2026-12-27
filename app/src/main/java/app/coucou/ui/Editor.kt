@@ -24,6 +24,9 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.PagerSnapDistance
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -54,6 +57,7 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,6 +77,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -80,6 +85,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.coucou.Counter
@@ -91,6 +97,7 @@ import app.coucou.Step
 import app.coucou.Words
 import app.coucou.Writing
 import app.coucou.draw.Face
+import app.coucou.draw.Family
 import app.coucou.draw.HEIGHT
 import app.coucou.draw.SETS
 import app.coucou.draw.Style
@@ -101,6 +108,7 @@ import app.coucou.read
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import kotlin.math.abs
+import kotlin.math.min
 
 private const val DAY_MS = 86_400_000L
 
@@ -131,15 +139,17 @@ fun Editor(
     Panes(
         Modifier.fillMaxSize(), share,
         stage = {
+            val pager = rememberPagerState(counter.style.ordinal) { Style.entries.size }
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
                     IconButton(onClick = onClose) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back), tint = Color.White) }
-                    Spacer(Modifier.weight(1f))
-                    if (!isNew) IconButton(onClick = { deleting = true }) {
+                    Families(counter.style.family, pager, Modifier.weight(1f))
+                    // The same room on both sides, even when there is nothing to delete yet.
+                    if (isNew) Spacer(Modifier.size(48.dp)) else IconButton(onClick = { deleting = true }) {
                         Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.delete), tint = Color.White)
                     }
                 }
-                Looks(counter, face, typing, onChange, Modifier.weight(1f).padding(bottom = 10.dp))
+                Looks(counter, face, pager, typing, onChange, Modifier.weight(1f).padding(bottom = 10.dp))
             }
         },
         bar = if (typing) null else ({
@@ -195,17 +205,52 @@ fun Editor(
     )
 }
 
+/** Goes straight to the first style of a family. */
+@Composable
+private fun Families(shown: Family, pager: PagerState, modifier: Modifier) {
+    val scope = rememberCoroutineScope()
+    val style = MaterialTheme.typography.labelLarge
+    val names = Family.entries.map { stringResource(it.label) }
+    val side = 13.dp
+    BoxWithConstraints(modifier, Alignment.Center) {
+        // On a narrow phone with big letters, the three names get smaller together, and all stay in sight.
+        val measurer = rememberTextMeasurer()
+        val long = names.sumOf { measurer.measure(it, style).size.width }
+        val room = (maxWidth - side * 2 * names.size) * .98f
+        val size = style.fontSize * min(1f, with(LocalDensity.current) { room.toPx() } / long)
+        Row(Modifier.selectableGroup()) {
+            Family.entries.forEachIndexed { i, family ->
+                val selected = family == shown
+                Box(
+                    Modifier.height(48.dp)
+                        .selectable(selected, interactionSource = null, indication = null, role = Role.Tab) {
+                            if (!selected) scope.launch { pager.animateScrollToPage(Style.entries.indexOfFirst { it.family == family }) }
+                        }
+                        .padding(vertical = 7.dp).clip(CircleShape)
+                        .background(Color.White.copy(alpha = if (selected) .22f else 0f))
+                        .padding(horizontal = side),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(names[i], maxLines = 1, style = style, fontSize = size, color = Color.White.copy(alpha = if (selected) 1f else .82f))
+                }
+            }
+        }
+    }
+}
+
 /** Swipe to change the style, like the face of a watch. */
 @Composable
-private fun Looks(counter: Counter, face: Face, small: Boolean, onChange: (Counter) -> Unit, modifier: Modifier) {
+private fun Looks(counter: Counter, face: Face, pager: PagerState, small: Boolean, onChange: (Counter) -> Unit, modifier: Modifier) {
     val latest by rememberUpdatedState(counter)
     val change by rememberUpdatedState(onChange)
-    val pager = rememberPagerState(counter.style.ordinal) { Style.entries.size }
     val scope = rememberCoroutineScope()
+    // The colours that were chosen last: they come back with the styles that can have them.
+    var chosen by rememberSaveable { mutableIntStateOf(counter.colors) }
+    var inBlack by rememberSaveable { mutableStateOf(counter.style.black(counter.colors)) }
     LaunchedEffect(pager) {
         snapshotFlow { pager.currentPage }.collect { page ->
             val style = Style.entries[page]
-            if (style != latest.style) change(latest.copy(style = style))
+            if (style != latest.style) change(latest.copy(style = style, colors = style.colorsFor(chosen, inBlack)))
         }
     }
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -213,11 +258,15 @@ private fun Looks(counter: Counter, face: Face, small: Boolean, onChange: (Count
             val width = minOf(maxHeight * (WIDTH / HEIGHT), maxWidth * .6f)
             // When the keyboard opens on a phone on its side, there is no room left for a moment. Pages without any width
             // would lose their place, and the style would change by itself.
-            if (width > 24.dp) HorizontalPager(pager, Modifier.fillMaxSize(), PaddingValues(horizontal = (maxWidth - width) / 2)) { page ->
+            if (width > 24.dp) HorizontalPager(
+                pager, Modifier.fillMaxSize(), PaddingValues(horizontal = (maxWidth - width) / 2), beyondViewportPageCount = 1,
+                // A quick swipe goes through several styles.
+                flingBehavior = PagerDefaults.flingBehavior(pager, PagerSnapDistance.atMost(4)),
+            ) { page ->
                 val style = Style.entries[page]
                 val name = stringResource(style.label)
                 Picture(
-                    face, style, counter.colors,
+                    face, style, style.colorsFor(chosen, inBlack),
                     Modifier
                         .graphicsLayer {
                             // The neighbours step back.
@@ -237,20 +286,24 @@ private fun Looks(counter: Counter, face: Face, small: Boolean, onChange: (Count
                 stringResource(counter.style.label), Modifier.padding(top = 8.dp),
                 color = Color.White, style = MaterialTheme.typography.titleMedium,
             )
-            Swatches(counter, onChange)
+            Swatches(counter) { set ->
+                chosen = set
+                inBlack = counter.style.black(set)
+                onChange(counter.copy(colors = set))
+            }
         }
     }
 }
 
 @Composable
-private fun Swatches(counter: Counter, onChange: (Counter) -> Unit) = Row(Modifier.selectableGroup()) {
+private fun Swatches(counter: Counter, onChoose: (Int) -> Unit) = Row(Modifier.selectableGroup()) {
     repeat(SETS) { set ->
         val (one, other) = counter.style.swatch(set)
         val name = stringResource(R.string.colors, set + 1, SETS)
         val selected = counter.colors == set
         Box(
             Modifier.size(48.dp).clip(CircleShape)
-                .selectable(selected, role = Role.RadioButton) { onChange(counter.copy(colors = set)) }
+                .selectable(selected, role = Role.RadioButton) { onChoose(set) }
                 .semantics { contentDescription = name }
                 .drawBehind {
                     val radius = 13.dp.toPx()

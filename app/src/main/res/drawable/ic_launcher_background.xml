@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spring, with the sun behind the wing. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M0,0H108V108H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="22" android:centerY="26" android:gradientRadius="92">
+                <item android:offset="0" android:color="#FFC8F9A6" />
+                <item android:offset="0.2" android:color="#FF85DC93" />
+                <item android:offset="0.42" android:color="#FF3DB880" />
+                <item android:offset="1" android:color="#FF0B8370" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

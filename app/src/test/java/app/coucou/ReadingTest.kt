@@ -1,6 +1,8 @@
 package app.coucou
 
+import app.coucou.draw.Style
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 
@@ -147,6 +149,15 @@ class ReadingTest {
         assertEquals(Reading.Since(days(359), d("2026-01-01")), newCounter(Kind.SINCE, today, 1).read(today))
         assertEquals(Reading.UntilMilestone(days(6), Span(1, Measure.YEAR)), newCounter(Kind.MILESTONE, today, 2).read(today))
         assertEquals(Reading.Until(days(365), d("2028-01-01")), newCounter(Kind.UNTIL, d("2027-01-01"), 3).read(d("2027-01-01")))
+    }
+
+    @Test fun `letters are black only for those who chose it`() {
+        assertTrue((0..200).none { newCounter(Kind.UNTIL, d("2026-12-26"), it).run { style.black(colors) } })
+        // The fourth colours of Halo are purple. Those of Circle and Line write in black.
+        assertEquals(3, Style.HALO.colorsFor(3))
+        assertEquals(0, Style.CIRCLE.colorsFor(3))
+        assertEquals(3, Style.LINE.colorsFor(3, inBlack = true))
+        assertEquals(1, Style.LINE.colorsFor(1))
     }
 
     @Test fun `a start date in the future counts as today`() {

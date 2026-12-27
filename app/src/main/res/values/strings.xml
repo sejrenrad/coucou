@@ -52,16 +52,35 @@
     <string name="writing_days">In days</string>
     <string name="writing_full">In full</string>
     <string name="writing_rounded">Rounded</string>
+    <!-- The families of styles: pictures that fill the widget, round ones, and thin letters straight on the wallpaper -->
+    <string name="family_pictures">Pictures</string>
+    <string name="family_dials">Dials</string>
+    <string name="family_lines">Lines</string>
     <string name="style_horizon">Horizon</string>
     <string name="style_halo">Halo</string>
     <string name="style_mosaic">Mosaic</string>
     <string name="style_tide">Tide</string>
     <string name="style_beads">Beads</string>
     <string name="style_eclipse">Eclipse</string>
-    <string name="style_dial">Dial</string>
     <string name="style_matrix">Matrix</string>
+    <string name="style_circle">Circle</string>
+    <string name="style_dial">Dial</string>
+    <string name="style_ring">Ring</string>
+    <string name="style_radar">Radar</string>
+    <string name="style_moon">Moon</string>
+    <string name="style_bubble">Bubble</string>
+    <string name="style_hand">Hand</string>
+    <string name="style_segments">Segments</string>
     <string name="style_bloom">Bloom</string>
     <string name="style_line">Line</string>
+    <string name="style_crescendo">Crescendo</string>
+    <string name="style_outline">Outline</string>
+    <string name="style_wave">Wave</string>
+    <string name="style_ruler">Ruler</string>
+    <string name="style_orbit">Orbit</string>
+    <string name="style_echo">Echo</string>
+    <string name="style_margin">Margin</string>
+    <string name="style_frame">Frame</string>
     <!-- Read aloud: which set of colours, out of how many -->
     <string name="colors">Colours %1$d of %2$d</string>
     <string name="save">Save</string>

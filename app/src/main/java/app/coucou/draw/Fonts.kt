@@ -16,7 +16,7 @@ class Fonts private constructor(private val assets: AssetManager) {
     val serif get() = font("instrument-serif", spacing = -.035f)
     val serifItalic get() = font("instrument-serif-italic")
     val youngSerif get() = font("young-serif", spacing = -.02f, features = "'lnum'")
-    fun figtree(weight: Int) = font("figtree", "'wght' $weight")
+    fun figtree(weight: Int, spacing: Float = 0f) = font("figtree", "'wght' $weight", spacing)
     fun outfit(weight: Int, spacing: Float = 0f) = font("outfit", "'wght' $weight", spacing)
     fun jost(weight: Int, spacing: Float = 0f) = font("jost", "'wght' $weight", spacing)
     fun gabarito(weight: Int, spacing: Float = 0f) = font("gabarito", "'wght' $weight", spacing)

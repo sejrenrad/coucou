@@ -20,20 +20,52 @@ interface Art {
 
     /** Two colours that stand for a set in the app. */
     fun swatch(set: Int): Pair<Int, Int>
+
+    /** Whether a set writes in black straight on the wallpaper. */
+    fun black(set: Int) = false
 }
 
-/** The names are saved on the phone: renaming one loses the counters that use it. A new counter takes the next style in this order. */
-enum class Style(@StringRes val label: Int, private val art: Art) : Art by art {
-    HORIZON(R.string.style_horizon, Horizon),
-    HALO(R.string.style_halo, Halo),
-    MOSAIC(R.string.style_mosaic, Mosaic),
-    TIDE(R.string.style_tide, Tide),
-    BEADS(R.string.style_beads, Beads),
-    ECLIPSE(R.string.style_eclipse, Eclipse),
-    DIAL(R.string.style_dial, Dial),
-    MATRIX(R.string.style_matrix, DotMatrix),
-    BLOOM(R.string.style_bloom, Bloom),
-    LINE(R.string.style_line, Line),
+enum class Family(@StringRes val label: Int) {
+    /** They fill the widget. */
+    PICTURES(R.string.family_pictures),
+
+    /** Round ones, with the words on the wallpaper. */
+    DIALS(R.string.family_dials),
+
+    /** Straight on the wallpaper. */
+    LINES(R.string.family_lines),
+}
+
+/** The names are saved on the phone: renaming one loses the counters that use it. Those of a family are side by side in the editor. */
+enum class Style(@StringRes val label: Int, val family: Family, private val art: Art) : Art by art {
+    HORIZON(R.string.style_horizon, Family.PICTURES, Horizon),
+    HALO(R.string.style_halo, Family.PICTURES, Halo),
+    MOSAIC(R.string.style_mosaic, Family.PICTURES, Mosaic),
+    TIDE(R.string.style_tide, Family.PICTURES, Tide),
+    BEADS(R.string.style_beads, Family.PICTURES, Beads),
+    ECLIPSE(R.string.style_eclipse, Family.PICTURES, Eclipse),
+    MATRIX(R.string.style_matrix, Family.PICTURES, DotMatrix),
+    CIRCLE(R.string.style_circle, Family.DIALS, Circle),
+    DIAL(R.string.style_dial, Family.DIALS, Dial),
+    RING(R.string.style_ring, Family.DIALS, Ring),
+    RADAR(R.string.style_radar, Family.DIALS, Radar),
+    MOON(R.string.style_moon, Family.DIALS, Moon),
+    BUBBLE(R.string.style_bubble, Family.DIALS, Bubble),
+    HAND(R.string.style_hand, Family.DIALS, Hand),
+    SEGMENTS(R.string.style_segments, Family.DIALS, Segments),
+    BLOOM(R.string.style_bloom, Family.DIALS, Bloom),
+    LINE(R.string.style_line, Family.LINES, Line),
+    CRESCENDO(R.string.style_crescendo, Family.LINES, Crescendo),
+    OUTLINE(R.string.style_outline, Family.LINES, Outline),
+    WAVE(R.string.style_wave, Family.LINES, Wave),
+    RULER(R.string.style_ruler, Family.LINES, Ruler),
+    ORBIT(R.string.style_orbit, Family.LINES, Orbit),
+    ECHO(R.string.style_echo, Family.LINES, Echo),
+    MARGIN(R.string.style_margin, Family.LINES, Margin),
+    FRAME(R.string.style_frame, Family.LINES, Frame);
+
+    /** The set of a counter that comes to this style. Most wallpapers would hide black letters: they are only for those who chose them. */
+    fun colorsFor(chosen: Int, inBlack: Boolean = false) = if (black(chosen) && !inBlack) 0 else chosen
 }
 
 /** The picture of a widget of [width] × [height] dp, with [scale] pixels for each dp. */

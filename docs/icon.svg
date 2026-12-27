@@ -1,1 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72"><rect x="18" y="18" width="72" height="72" rx="17" fill="#FFC832"/><g transform="translate(-7 0) translate(61 54) scale(.8) translate(-61 -54)"><path d="M30,78V54A24,24 0 0 1 54,30H66A12,12 0 0 1 78,42V54A24,24 0 0 1 54,78Z" fill="#1D4FB8"/><path d="M30,78V62A16,16 0 0 1 46,62A16,16 0 0 1 30,78ZM78,36L92,43L78,50Z" fill="#E8452C"/><path d="M64,42a3,3 0 1 0 6,0a3,3 0 1 0 -6,0Z" fill="#fff"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72">
+<!-- A common cuckoo comes out of a ring that closes, like the one of a countdown, and waves. The same drawing as the icon of the app: app/src/main/res/drawable/ic_launcher_*.xml -->
+<defs>
+<radialGradient id="a" gradientUnits="userSpaceOnUse" cx="22" cy="26" r="92"><stop offset="0" stop-color="#C8F9A6"/><stop offset="0.2" stop-color="#85DC93"/><stop offset="0.42" stop-color="#3DB880"/><stop offset="1" stop-color="#0B8370"/></radialGradient>
+<clipPath id="b"><path d="M0 0H108V59.5H0ZM54 34.5A25 25 0 0 1 54 84.5A25 25 0 0 1 54 34.5Z"/></clipPath>
+<linearGradient id="c" gradientUnits="userSpaceOnUse" x1="50" y1="28" x2="60" y2="66"><stop stop-color="#D9E6FD"/><stop offset="1" stop-color="#7F9ED8"/></linearGradient>
+<clipPath id="d"><path d="M69.4 37.3C67.5 31.6 62.9 27.8 57 27.8C49.4 27.8 44.1 33.4 44 40.8C43.9 47.5 40.6 52.3 38.3 58.8C35.6 66.8 35.4 77 37 92H66C71.5 86 75 78 75.6 70C76.1 62.8 74.5 57.5 72.3 53.2C70.8 50.2 70 48.4 69.7 45.8Z"/></clipPath>
+<linearGradient id="e" gradientUnits="userSpaceOnUse" x1="60" y1="60" x2="56" y2="84"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#D5E0F7"/></linearGradient>
+<linearGradient id="f" gradientUnits="userSpaceOnUse" x1="26" y1="30" x2="47" y2="62"><stop stop-color="#263A7C"/><stop offset="1" stop-color="#1A2757"/></linearGradient>
+<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="26" y1="30" x2="47" y2="62"><stop stop-color="#33498F"/><stop offset="1" stop-color="#24346F"/></linearGradient>
+<linearGradient id="h" gradientUnits="userSpaceOnUse" x1="34" y1="42" x2="47" y2="66"><stop stop-color="#4C66B4"/><stop offset="1" stop-color="#2C4085"/></linearGradient>
+<clipPath id="shape"><rect x="18" y="18" width="72" height="72" rx="17"/></clipPath>
+</defs>
+<g clip-path="url(#shape)">
+<path d="M0 0H108V108H0Z" fill="url(#a)"/>
+<g transform="translate(2.7 2.7) scale(0.95)">
+<path d="M54 34.5A25 25 0 0 1 54 84.5A25 25 0 0 1 54 34.5Z" fill="#0B3440"/>
+<path d="M54 34.5A25 25 0 0 1 79 59.5" fill="none" stroke="#FFFFFF" stroke-width="4.8" opacity="0.35"/>
+<path d="M79 59.5A25 25 0 1 1 52.26 34.56" fill="none" stroke="#FFFFFF" stroke-width="4.8" stroke-linecap="round"/>
+<g clip-path="url(#b)">
+<path d="M69.4 37.3C67.5 31.6 62.9 27.8 57 27.8C49.4 27.8 44.1 33.4 44 40.8C43.9 47.5 40.6 52.3 38.3 58.8C35.6 66.8 35.4 77 37 92H66C71.5 86 75 78 75.6 70C76.1 62.8 74.5 57.5 72.3 53.2C70.8 50.2 70 48.4 69.7 45.8Z" fill="url(#c)"/>
+<g clip-path="url(#d)">
+<path d="M80 57C71 63 58 65 46 60.5C42 68 40.6 78 41.5 92H84Z" fill="url(#e)"/>
+<path d="M45 67.2C49 68.6 53 69.3 57 69.3M60.5 69.2C66 68.7 71 67 77 63.8M42 71.6C44 72.4 46 73 48.3 73.5M51.7 74.1C59 75.2 68 73.5 77 69.2M42 77.2C48 79.3 55 80 61.5 79.2M65 78.6C69 77.7 73 76.2 77 74.2" fill="none" stroke="#46578F" stroke-width="2" stroke-linecap="round"/>
+<path d="M31.4 59.5A22.6 22.6 0 0 0 76.6 59.5A22.75 22.75 0 0 1 31.4 59.5Z" fill="#141038" opacity="0.2"/>
+</g>
+</g>
+<path d="M77.18 68.87A25 25 0 0 1 30.82 68.87" fill="none" stroke="#FFFFFF" stroke-width="4.8"/>
+<path d="M43.85,64.32C35.17,62.09 26.93,58.28 24.06,53.23C23.45,51.68 23.67,50.2 24.61,49.17C25.76,48.04 27,47.66 28.45,47.65C33.72,48.43 40.41,53.81 46.15,60.68Z" fill="url(#f)"/>
+<path d="M43.48,64.03C33.96,58.46 25.1,51.34 22.47,44.87C21.97,42.99 22.39,41.48 23.58,40.72C25,39.93 26.45,39.99 28.09,40.5C33.95,43.27 40.85,51.49 46.52,60.97Z" fill="url(#g)"/>
+<path d="M43.17,63.64C34.4,54.77 26.6,44.48 25.06,36.83C24.88,34.69 25.58,33.22 26.93,32.79C28.54,32.41 30.01,32.92 31.6,33.98C37.11,38.74 42.72,49.58 46.83,61.36Z" fill="url(#f)"/>
+<path d="M42.96,63.2C36.17,51.92 30.62,39.42 30.69,31.22C30.96,28.99 31.95,27.67 33.37,27.57C35.03,27.58 36.38,28.48 37.72,29.97C42.16,36.22 45.43,48.72 47.04,61.8Z" fill="url(#g)"/>
+<path d="M44.4,65.65C38.28,64.59 32.68,62.16 31.25,58.18C31,56.93 31.37,55.66 32.2,54.7C33.2,53.64 34.17,53.2 35.25,53.05C39.05,53.21 43.27,57.11 46.6,62.35Z" fill="url(#h)"/>
+<path d="M44.07,65.37C37.24,61.86 31.17,57.05 29.99,52.16C29.85,50.72 30.41,49.47 31.46,48.75C32.72,47.98 33.87,47.89 35.11,48.14C39.4,49.77 43.75,55.64 46.93,62.63Z" fill="url(#h)"/>
+<path d="M43.81,65.03C37.39,59.34 31.95,52.51 31.54,46.99C31.64,45.42 32.41,44.27 33.61,43.81C35.02,43.36 36.21,43.59 37.44,44.22C41.57,47.19 45.07,54.66 47.19,62.97Z" fill="url(#h)"/>
+<path d="M43.62,64.62C38.53,57.22 34.66,48.9 35.43,43.19C35.86,41.63 36.87,40.65 38.14,40.49C39.63,40.39 40.75,40.93 41.82,41.87C45.24,45.93 47.08,54.4 47.38,63.38Z" fill="url(#h)"/>
+<path d="M39.8 55.5C42.5 52 47 52.5 49 56.3C51 60.2 50.8 65 48.2 67.2C45.5 69.4 41.8 67.2 40 63.5C38.6 60.5 38.2 57.5 39.8 55.5Z" fill="url(#h)"/>
+<path d="M39.8 55.5C42.5 52 47 52.5 49 56.3C51 60.2 50.8 65 48.2 67.2C45.5 69.4 41.8 67.2 40 63.5C38.6 60.5 38.2 57.5 39.8 55.5Z" fill="#2C4085" opacity="0.5"/>
+<path d="M69.3 45.8C71.8 47.5 74.8 48.2 78.2 47.7C75.8 45.6 72.7 44 69 43.3Z" fill="#FFB52E"/>
+<path d="M68.9 39.5C71 40.7 73 41.4 75.5 41.6C73.3 43.3 71.4 44.3 69.5 45C68.2 43.4 68 41.3 68.9 39.5Z" fill="#FF5A2C"/>
+<path d="M68.8 38C72.6 37.1 77.8 38 81.5 42C77.5 40.7 73.2 40.6 69 41.8C68.3 40.6 68.3 39.3 68.8 38Z" fill="#1D1840"/>
+<path d="M55.3 39.6a5.2 5.2 0 1 0 10.4 0a5.2 5.2 0 1 0 -10.4 0Z" fill="#FFC629"/>
+<path d="M57.3 39.6a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0 -7.4 0Z" fill="#15123A"/>
+<path d="M61.15 38a1.35 1.35 0 1 0 2.7 0a1.35 1.35 0 1 0 -2.7 0ZM59.15 41.4a0.65 0.65 0 1 0 1.3 0a0.65 0.65 0 1 0 -1.3 0Z" fill="#FFFFFF"/>
+<path d="M59.9 47.6a2.9 1.8 0 1 0 5.8 0a2.9 1.8 0 1 0 -5.8 0Z" fill="#FF7F8E" opacity="0.5"/>
+</g>
+</g>
+</svg>

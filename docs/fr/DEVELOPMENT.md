@@ -27,6 +27,7 @@ Les captures ne sont pas dans le dépôt. GitHub installe l'appli sur trois ému
 - `tools/screenshots.py` : les compteurs de démonstration, et une fonction par image. Si vous changez un bouton ou un titre dans l'appli, changez-le aussi là.
 - `PicturesTest.kt` : dessine chaque style à toutes les tailles avec le code graphique d'Android, vérifie que les mots se lisent bien, et fait les images des styles pour le site et les README. Le fichier `pictures` de l'exécution les contient toutes, à regarder après avoir changé un dessin.
 - `tools/site.sh` : assemble le site à partir de `site/`, de ces images et des captures.
+- `docs/icon.svg` : l'icône, pour le site et les README. L'appli a le même dessin dans `app/src/main/res/drawable/ic_launcher_*.xml` : changez-les ensemble.
 
 ## Ce qui se trouve où
 
@@ -41,4 +42,5 @@ L'appli est écrite en Kotlin avec Jetpack Compose. Un widget est une image dess
 | `Store.kt` | enregistre les compteurs, et celui que montre chaque widget |
 | `draw/Pen.kt` | ce que les styles ont en commun : les couleurs, et des textes qui tiennent dans leur place |
 | `draw/Style.kt` | la liste des styles, chacun dans son fichier à côté |
+| `draw/Dial.kt`, `draw/Thin.kt` | ce qu'ont en commun les styles ronds, et ceux qui n'ont pas de fond |
 | `ui/` | les deux écrans : tous les compteurs, et un compteur |

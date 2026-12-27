@@ -5,11 +5,14 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Region
 import android.graphics.Shader
 import androidx.core.graphics.ColorUtils
 import app.coucou.draw.Face
+import app.coucou.draw.Family
 import app.coucou.draw.Font
 import app.coucou.draw.Fonts
 import app.coucou.draw.HEIGHT
@@ -49,12 +52,23 @@ class PicturesTest {
         57f to 88f, 110f to 60f, 250f to 60f, 80f to 222f, 368f to 480f,
     )
 
-    /** What was written, and where, in dp. */
-    private class Written(val text: String, val box: RectF, val shown: RectF, val size: Float, val color: Int, val onWallpaper: Boolean)
+    /** What was written, and where, in dp. [kept] says which pixels of it stay, when the letters change colour along a curve. */
+    private class Written(
+        val text: String, val box: RectF, val shown: RectF, val size: Float, val color: Int, val onWallpaper: Boolean, val kept: (Int, Int) -> Boolean,
+    )
 
     /** Remembers the texts, and writes them or not. */
     private class Proof(canvas: Canvas, w: Float, h: Float, fonts: Fonts, val silent: Boolean) : Pen(canvas, w, h, fonts) {
         val texts = mutableListOf<Written>()
+        private var kept: (Int, Int) -> Boolean = { _, _ -> true }
+
+        override fun cut(shape: Path, inside: Boolean, draw: () -> Unit) {
+            val region = Region().apply { setPath(shape, Region(0, 0, w.toInt(), h.toInt())) }
+            val before = kept
+            kept = { x, y -> before(x, y) && region.contains(x, y) == inside }
+            super.cut(shape, inside, draw)
+            kept = before
+        }
 
         @Suppress("DEPRECATION")
         override fun text(text: String, x: Float, y: Float, size: Float, font: Font, color: Int, side: Side, shadow: Boolean) {
@@ -65,7 +79,7 @@ class PicturesTest {
             val box = RectF(start + ink.left * size, y + ink.top * size, start + ink.right * size, y + ink.bottom * size)
             val shown = RectF(Rect().also { canvas.getClipBounds(it) })
             canvas.matrix.run { mapRect(box); mapRect(shown) }
-            texts += Written(text, box, shown, size, color, shadow)
+            texts += Written(text, box, shown, size, color, shadow, kept)
         }
     }
 
@@ -84,8 +98,6 @@ class PicturesTest {
 
     private fun file(name: String) = File(System.getProperty("pictures") ?: "build/pictures", name).apply { parentFile!!.mkdirs() }
 
-    private val drawnOnWallpaper = setOf(Style.DIAL, Style.BLOOM, Style.LINE)
-
     @Test fun `every text is inside its widget, and no two of them touch`() {
         val problems = mutableListOf<String>()
         for (language in listOf("en", "fr")) for ((id, face) in Samples.faces(language)) for (style in Style.entries) for ((w, h) in sizes) {
@@ -93,7 +105,7 @@ class PicturesTest {
             for (set in if (style == Style.BLOOM) 0 until SETS else 0..0) {
                 val where = "$style $set, ${w.toInt()}×${h.toInt()}, $id in $language"
                 val texts = proof(style, set, face, w, h).first.texts.distinctBy { it.text to it.box.toShortString() }
-                val corner = if (style in drawnOnWallpaper) 0f else min(30f, min(w, h) * .24f)
+                val corner = if (style.family != Family.PICTURES) 0f else min(30f, min(w, h) * .24f)
                 for (t in texts) {
                     val b = t.box
                     if (b.left < -.5f || b.top < -.5f || b.right > w + .5f || b.bottom > h + .5f) problems += "$where: “${t.text}” sticks out, ${b.toShortString()}"
@@ -115,10 +127,13 @@ class PicturesTest {
 
     @Test fun `what is written in a round picture stays inside it`() {
         val problems = mutableListOf<String>()
-        for (language in listOf("en", "fr")) for ((id, face) in Samples.faces(language)) for (style in listOf(Style.DIAL, Style.BLOOM)) for ((w, h) in sizes + (46f to 56f)) {
+        for (language in listOf("en", "fr")) for ((id, face) in Samples.faces(language)) for (style in Style.entries.filter { it.family == Family.DIALS }) for ((w, h) in sizes + (46f to 56f)) {
             val pen = proof(style, 0, face, w, h, silent = true).first
-            val round = pen.medal(face)
-            for (t in pen.texts) if (!t.onWallpaper && max(round.x - t.box.left, t.box.right - round.x) > round.radius) {
+            // The glow of the moon takes more room than the shadow of the others.
+            val round = if (style == Style.MOON) pen.medal(face, 8f) else pen.medal(face)
+            for (t in pen.texts) if (
+                hypot(t.box.centerX() - round.x, t.box.centerY() - round.y) < round.radius && max(round.x - t.box.left, t.box.right - round.x) > round.radius
+            ) {
                 problems += "$style, ${w.toInt()}×${h.toInt()}, $id in $language: “${t.text}” is ${t.box.width().toInt()} dp wide, and the shape ${(2 * round.radius).toInt()}"
             }
         }
@@ -143,8 +158,8 @@ class PicturesTest {
     @Test fun `the words can be read on every set of colours`() {
         val problems = mutableListOf<String>()
         val faces = Samples.faces("en").filterKeys { it in listOf("cat", "wedding") }.values
-        // Those who choose Line see whether their wallpaper is dark or light.
-        for (style in Style.entries - Style.LINE) for (set in 0 until SETS) for (progress in listOf(0f, .35f, .7f, 1f)) for (face in faces)
+        // Those who choose a style without any background see whether their wallpaper is dark or light.
+        for (style in Style.entries.filter { it.family != Family.LINES } - Style.CIRCLE) for (set in 0 until SETS) for (progress in listOf(0f, .35f, .7f, 1f)) for (face in faces)
         // In the landscapes, what is behind the words changes with the size.
         for ((w, h) in if (style == Style.HORIZON) sizes else listOf(sizes[0], sizes[2], sizes[4])) {
             val (pen, picture) = proof(style, set, face.copy(progress = progress), w, h, silent = true)
@@ -155,6 +170,8 @@ class PicturesTest {
                 val contrasts = mutableListOf<Double>()
                 for (y in box.top.toInt() until box.bottom.toInt() step 2) for (x in box.left.toInt() until box.right.toInt() step 2) {
                     if (x < 1 || y < 1 || x >= picture.width - 1 || y >= picture.height - 1) continue
+                    // Not on the edge between the two colours either.
+                    if (!t.kept(x, y) || !t.kept(x - 2, y) || !t.kept(x + 2, y) || !t.kept(x, y - 2) || !t.kept(x, y + 2)) continue
                     // The grain changes each pixel: this is the average of nine.
                     var r = 0; var g = 0; var b = 0
                     for (i in -1..1) for (j in -1..1) picture.getPixel(x + i, y + j).let { r += Color.red(it); g += Color.green(it); b += Color.blue(it) }
@@ -175,8 +192,8 @@ class PicturesTest {
     @Test fun `strips of a whole wait, in every style`() {
         val left = listOf(30L, 26L, 22L, 18L, 14L, 11L, 8L, 5L, 3L, 1L, 0L)
         val sets = mapOf(
-            Style.HORIZON to 0, Style.HALO to 0, Style.MOSAIC to 0, Style.TIDE to 1, Style.BEADS to 0,
-            Style.ECLIPSE to 0, Style.DIAL to 3, Style.MATRIX to 2, Style.BLOOM to 5, Style.LINE to 1,
+            Style.TIDE to 1, Style.MATRIX to 2, Style.DIAL to 3, Style.MOON to 3, Style.BLOOM to 5,
+            Style.LINE to 1, Style.OUTLINE to 1, Style.WAVE to 2, Style.RULER to 1, Style.ORBIT to 1, Style.ECHO to 5, Style.MARGIN to 4, Style.FRAME to 2,
         )
         // Two empty pixels on each side: when a browser shows one day, nothing of the others may appear.
         val scale = 1.5f
@@ -187,13 +204,13 @@ class PicturesTest {
             left.forEachIndexed { i, days ->
                 val day = Samples.today.toEpochDay() + days
                 val face = Words(context).face(Counter("site", day = day, words = words, from = day - 30), Samples.today)
-                Canvas(strip).drawBitmap(picture(context, face, style, sets.getValue(style), WIDTH, HEIGHT, scale), i * step + 2, 0f, null)
+                Canvas(strip).drawBitmap(picture(context, face, style, sets[style] ?: 0, WIDTH, HEIGHT, scale), i * step + 2, 0f, null)
             }
             save(strip, "site/strips/$language/${style.name.lowercase()}")
         }
     }
 
-    @Test fun `the ten styles together`() {
+    @Test fun `all the styles together`() {
         for (language in listOf("en", "fr")) {
             val faces = Samples.faces(language)
             fun item(style: Style, set: Int, id: String, progress: Float? = null) =
@@ -201,12 +218,24 @@ class PicturesTest {
             sheet(
                 "site/styles-$language", language, 5 * 192 + 16, listOf(
                     listOf(
-                        item(Style.HORIZON, 0, "holidays"), item(Style.HALO, 3, "wedding"), item(Style.TIDE, 1, "smoking"),
-                        item(Style.MOSAIC, 1, "house", .7f), item(Style.BEADS, 0, "holidays"),
+                        item(Style.HORIZON, 0, "holidays"), item(Style.CIRCLE, 0, "smoking", .7f), item(Style.HALO, 3, "wedding"),
+                        item(Style.OUTLINE, 1, "holidays", .62f), item(Style.RING, 0, "unnamed", .75f),
                     ),
                     listOf(
-                        item(Style.ECLIPSE, 0, "cat", .55f), item(Style.BLOOM, 5, "almost"), item(Style.MATRIX, 2, "holidays"),
-                        item(Style.LINE, 1, "christmas", .4f), item(Style.DIAL, 3, "smoking"),
+                        item(Style.MOON, 3, "cat", .6f), item(Style.TIDE, 1, "smoking"), item(Style.ORBIT, 1, "house", .42f),
+                        item(Style.MOSAIC, 1, "house", .7f), item(Style.RADAR, 0, "holidays", .8f),
+                    ),
+                    listOf(
+                        item(Style.WAVE, 2, "christmas", .6f), item(Style.SEGMENTS, 0, "unnamed", .75f), item(Style.BEADS, 0, "holidays"),
+                        item(Style.FRAME, 2, "holidays", .68f), item(Style.HAND, 0, "holidays", .15f),
+                    ),
+                    listOf(
+                        item(Style.ECLIPSE, 0, "cat", .55f), item(Style.CRESCENDO, 0, "holidays", .85f), item(Style.BUBBLE, 0, "holidays", .6f),
+                        item(Style.MATRIX, 2, "holidays"), item(Style.RULER, 1, "smoking", .55f),
+                    ),
+                    listOf(
+                        item(Style.BLOOM, 5, "almost"), item(Style.LINE, 1, "christmas", .4f), item(Style.DIAL, 3, "smoking"),
+                        item(Style.ECHO, 5, "months", .8f), item(Style.MARGIN, 4, "house", .5f),
                     ),
                 ),
                 // The sunrise of the website.

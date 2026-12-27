@@ -63,15 +63,19 @@ data class Counter(
 private fun begun(day: LocalDate, today: LocalDate): LocalDate =
     minOf(day.minusDays(30), today.minusDays(ChronoUnit.DAYS.between(today, day) / 3))
 
-/** A new counter, with a date that already gives something to look at. Each one takes the next style, so that no two are alike. */
+/**
+ * A new counter, with a date that already gives something to look at. Each one takes a style from another family: with steps of 17
+ * among the 25 styles, none comes back before all the others have had their turn.
+ */
 fun newCounter(kind: Kind, today: LocalDate, others: Int): Counter {
     val january = today.withDayOfYear(1)
     val day = if (kind == Kind.UNTIL) january.plusYears(1) else january
+    val style = Style.entries[others * 17 % Style.entries.size]
     return Counter(
         kind = kind,
         day = day.toEpochDay(),
         from = begun(day, today).toEpochDay(),
-        style = Style.entries[others % Style.entries.size],
-        colors = others % SETS,
+        style = style,
+        colors = style.colorsFor(others % SETS),
     )
 }

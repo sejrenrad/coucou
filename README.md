@@ -1,4 +1,4 @@
-<p align="center"><img src="https://sejrenrad.github.io/coucou/icon.png" width="112" alt="The Coucou icon: a cuckoo made of simple shapes"></p>
+<p align="center"><img src="https://sejrenrad.github.io/coucou/icon.png" width="112" alt="The Coucou icon: a grey cuckoo comes out of a ring and waves"></p>
 
 <h1 align="center">Coucou</h1>
 
@@ -10,12 +10,13 @@ Little widgets for Android that count the days until a date, or since one: “36
 
 **[See the website](https://sejrenrad.github.io/coucou/)** · **[Download for Android](../../releases/latest/download/Coucou.apk)** · [all versions](../../releases)
 
-<p align="center"><img src="https://sejrenrad.github.io/coucou/styles-en.webp" width="860" alt="Ten widgets, one in each style"></p>
+<p align="center"><img src="https://sejrenrad.github.io/coucou/styles-en.webp" width="760" alt="Twenty-five widgets, one in each style"></p>
 
 <p align="center">
-<img src="https://sejrenrad.github.io/coucou/screenshots/en/home.webp" width="220" alt="A home screen with several widgets">
-<img src="https://sejrenrad.github.io/coucou/screenshots/en/editor.webp" width="220" alt="Setting up a counter">
-<img src="https://sejrenrad.github.io/coucou/screenshots/en/board.webp" width="220" alt="All the counters in the app">
+<img src="https://sejrenrad.github.io/coucou/screenshots/en/home.webp" width="196" alt="A home screen with several widgets">
+<img src="https://sejrenrad.github.io/coucou/screenshots/en/more.webp" width="196" alt="A second page of widgets, with other styles">
+<img src="https://sejrenrad.github.io/coucou/screenshots/en/editor.webp" width="196" alt="Setting up a counter">
+<img src="https://sejrenrad.github.io/coucou/screenshots/en/board.webp" width="196" alt="All the counters in the app">
 </p>
 
 ## What it does
@@ -40,7 +41,9 @@ The app is in English and French, and follows the language of the phone.
 
 ## The styles
 
-Each style has six sets of colours, and its own way of showing that the day is coming:
+Each style has six sets of colours, and its own way of showing that the day is coming. There are three families.
+
+**Pictures** fill the widget:
 
 | | |
 |---|---|
@@ -50,10 +53,35 @@ Each style has six sets of colours, and its own way of showing that the day is c
 | Tide | the colour rises through the number |
 | Beads | one bead for each day, and today's in colour |
 | Eclipse | two discs come together |
-| Dial | sixty ticks light up |
 | Matrix | the last row of a panel of lights fills up |
+
+**Dials** are round, with the words on the wallpaper:
+
+| | |
+|---|---|
+| Circle | only a ring that closes, and the wallpaper through it |
+| Dial | sixty ticks light up |
+| Ring | a thick ring closes |
+| Radar | a beam goes once around |
+| Moon | from the new moon to the full moon |
+| Bubble | it fills up, with little waves |
+| Hand | a single hand goes around, and the number balances it |
+| Segments | twelve blocks light up |
 | Bloom | the flower opens from its heart |
+
+**Lines** are nothing but letters and lines, right on the wallpaper:
+
+| | |
+|---|---|
 | Line | a line gets longer under thin letters |
+| Crescendo | the letters get bolder every day |
+| Outline | the outline of the number fills up |
+| Wave | the days gone by make waves |
+| Ruler | a mark moves along a ruler |
+| Orbit | a planet goes once around the number |
+| Echo | the outline of the number spreads around it |
+| Margin | a line rises in the margin |
+| Frame | a thin frame closes |
 
 ## Your data
 

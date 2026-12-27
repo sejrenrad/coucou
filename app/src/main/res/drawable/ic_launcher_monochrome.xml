@@ -1,17 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The same bird in one colour, for the phones that give their icons the colours of the wallpaper: gaps separate the ring, the body and the wing. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- A cuckoo made of quarter circles, small enough for a round icon. -->
-    <group
-        android:pivotX="61"
-        android:pivotY="54"
-        android:scaleX="0.8"
-        android:scaleY="0.8"
-        android:translateX="-7">
-        <path android:fillColor="#FF000000" android:fillType="evenOdd" android:pathData="M30,78V54A24,24 0 0 1 54,30H66A12,12 0 0 1 78,42V54A24,24 0 0 1 54,78ZM64,42a3,3 0 1 0 6,0a3,3 0 1 0 -6,0Z" />
-        <path android:fillColor="#FF000000" android:pathData="M80.500,37.2L92,43L80.500,48.8Z" />
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.95" android:scaleY="0.95">
+        <path android:strokeColor="#FF000000" android:strokeWidth="4.8" android:strokeLineCap="round" android:pathData="M78.54,54.73A25,25,0,1,1,29.24,62.98" />
+        <path android:fillColor="#FF000000" android:fillType="evenOdd" android:pathData="M69.4,37.3C67.5,31.6,62.9,27.8,57,27.8C49.4,27.8,44.1,33.4,44,40.8C44,44,45.7,46.4,47.4,49.3C49.8,53.4,52.9,57,52.9,61.4C61,63.4,69,61.5,75,58.5C74.5,56.7,73.3,55.2,72.3,53.2C70.8,50.2,70,48.4,69.7,45.8ZM55.1,39.6a5.4,5.4,0,1,0,10.8,0a5.4,5.4,0,1,0,-10.8,0Z" />
+        <path android:fillColor="#FF000000" android:fillType="evenOdd" android:pathData="M57.5,39.6a3.4,3.4,0,1,0,6.8,0a3.4,3.4,0,1,0,-6.8,0ZM61.05,38.1a1.25,1.25,0,1,0,2.5,0a1.25,1.25,0,1,0,-2.5,0Z" />
+        <group>
+            <clip-path android:pathData="M54,39.7A19.8,19.8,0,0,1,54,79.3A19.8,19.8,0,0,1,54,39.7Z" />
+            <path android:strokeColor="#FF000000" android:strokeWidth="2.3" android:strokeLineCap="round" android:pathData="M54.5,68.2C57,68.6,60,68.7,62.5,68.5M66.5,67.9C70,67.2,73,66,76,64.5M42.5,72.8C46,73.8,50,74.5,53.5,74.7M57.5,74.7C63,74.5,69,73.2,75,70.5" />
+        </group>
+        <path android:fillColor="#FF000000" android:pathData="M43.85,64.32C35.17,62.09,26.93,58.28,24.06,53.23C23.45,51.68,23.67,50.2,24.61,49.17C25.76,48.04,27,47.66,28.45,47.65C33.72,48.43,40.41,53.81,46.15,60.68ZM43.48,64.03C33.96,58.46,25.1,51.34,22.47,44.87C21.97,42.99,22.39,41.48,23.58,40.72C25,39.93,26.45,39.99,28.09,40.5C33.95,43.27,40.85,51.49,46.52,60.97ZM43.17,63.64C34.4,54.77,26.6,44.48,25.06,36.83C24.88,34.69,25.58,33.22,26.93,32.79C28.54,32.41,30.01,32.92,31.6,33.98C37.11,38.74,42.72,49.58,46.83,61.36ZM42.96,63.2C36.17,51.92,30.62,39.42,30.69,31.22C30.96,28.99,31.95,27.67,33.37,27.57C35.03,27.58,36.38,28.48,37.72,29.97C42.16,36.22,45.43,48.72,47.04,61.8ZM39.8,55.5C42.5,52,47,52.5,49,56.3C51,60.2,50.8,65,48.2,67.2C45.5,69.4,41.8,67.2,40,63.5C38.6,60.5,38.2,57.5,39.8,55.5Z" />
+        <path android:fillColor="#FF000000" android:pathData="M68.8,38C72.6,37.1,77.8,38,81.5,42C77.5,40.7,73.2,40.6,69,41.8C68.3,40.6,68.3,39.3,68.8,38ZM69.3,45.8C71.8,47.5,74.8,48.2,78.2,47.7C75.8,45.6,72.7,44,69,43.3Z" />
     </group>
 </vector>

@@ -1,6 +1,7 @@
 package app.coucou.draw
 
 import android.graphics.Color
+import android.graphics.Paint
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -46,25 +47,37 @@ object Dial : Art {
 /** A round picture, what is written inside it, and the words that go with it. */
 class Medal(val x: Float, val y: Float, val radius: Float, val face: Face, val write: () -> Unit)
 
-/** Finds the place of a round picture, with the words on the wallpaper: under it, or beside it when the widget is wide. */
-fun Pen.medal(face: Face): Medal = medal(face, face.captions).let {
-    // In a very small one there is only room for the number: its unit goes with the words, and "almost" is left to screen readers.
-    if (it.radius >= 30 || face.unit.isEmpty()) it else medal(face.copy(unit = "", before = ""), face.sentences)
+/**
+ * Finds the place of a round picture, with the words on the wallpaper: under it, or beside it when the widget is wide.
+ *
+ * @param edge the room for the shadow
+ */
+fun Pen.medal(face: Face, edge: Float = 4f, inks: Inks = Inks(Color.WHITE, Color.WHITE)): Medal = medal(face, face.captions, edge, inks).let {
+    // In a very small one there is only room for the number: its unit goes with the words, or takes their place, and "almost"
+    // is left to screen readers.
+    if (it.radius >= 30 || face.unit.isEmpty()) it else medal(face.copy(unit = "", before = ""), face.sentences + face.unit, edge, inks)
 }
 
-private fun Pen.medal(face: Face, texts: List<String>): Medal {
-    // Room for the shadow.
-    val edge = 4f
+private fun Pen.medal(face: Face, texts: List<String>, edge: Float, inks: Inks): Medal {
     val words = fonts.figtree(600)
     if (wide) {
         val radius = min(h / 2 - edge, w * .32f)
         val left = 2 * (radius + edge) + 9
         val block = fit(texts, words, small * 1.08f, w - left - 2, 3)
-        return Medal(radius + edge, h / 2, radius, face) { block(block, left, (h - block.height) / 2, words, Color.WHITE, shadow = true) }
+        return Medal(radius + edge, h / 2, radius, face) { block(block, left, (h - block.height) / 2, words, inks.letters, shadow = inks.shadow) }
     }
     val block = fit(texts, words, small, w - 4, if (h / w > 1.2f && h > 75) 2 else 1)
     val gap = 6f
     val radius = min(w / 2 - edge, (h - block.height - gap - edge) / 2)
     val top = (h - 2 * radius - gap - block.height) / 2
-    return Medal(w / 2, top + radius, radius, face) { block(block, w / 2, top + 2 * radius + gap, words, Color.WHITE, Side.MIDDLE, shadow = true) }
+    return Medal(w / 2, top + radius, radius, face) { block(block, w / 2, top + 2 * radius + gap, words, inks.letters, Side.MIDDLE, inks.shadow) }
+}
+
+/** A part of a ring, from its top, whose colour changes along the way. It has a round start; the end is left to the style. */
+fun Pen.arc(x: Float, y: Float, radius: Float, thick: Float, part: Float, first: Int, last: Int) {
+    canvas.drawCircle(x, y - radius, thick / 2, ink(first))
+    canvas.drawArc(x - radius, y - radius, x + radius, y + radius, -90f, 360 * part, false, stroke(last, thick).apply {
+        strokeCap = Paint.Cap.BUTT
+        shader = sweep(x, y, 0f, 0f to first, part to last, 1f to last)
+    })
 }

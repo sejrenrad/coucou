@@ -27,6 +27,7 @@ The screenshots are not in the repository. GitHub installs the app on three Andr
 - `tools/screenshots.py`: the demo counters, and one function per picture. After changing a button or a title in the app, change its name there too.
 - `PicturesTest.kt`: draws every style at every size with the graphics code of Android, checks that the words can be read, and makes the pictures of the styles for the website and the READMEs. The `pictures` file of the run has them all, to be looked at after changing a drawing.
 - `tools/site.sh`: puts the website together from `site/`, those pictures and the screenshots.
+- `docs/icon.svg`: the icon, for the website and the READMEs. The app has the same drawing in `app/src/main/res/drawable/ic_launcher_*.xml`: change them together.
 
 ## What is where
 
@@ -41,4 +42,5 @@ The app is written in Kotlin with Jetpack Compose. A widget is a picture drawn b
 | `Store.kt` | saves the counters, and which one each widget shows |
 | `draw/Pen.kt` | what the styles have in common: colours, and texts that fit in their place |
 | `draw/Style.kt` | the list of the styles, each in its own file next to it |
+| `draw/Dial.kt`, `draw/Thin.kt` | what the round styles, and the ones without any background, have in common |
 | `ui/` | the two screens: all the counters, and one counter |

@@ -22,9 +22,11 @@ LAUNCHER = "com.google.android.apps.nexuslauncher"
 # What the script looks for, in each language.
 TEXTS = {
     "en": dict(locale="en-US", wedding="1 day until 20 years of marriage", late="20 years of marriage, today!", last="until summer",
-               empty="What are you counting?", pin="Put on home screen", settings="Settings", date="Start date", words="Words after the number"),
+               empty="What are you counting?", pin="Put on home screen", settings="Settings", date="Start date", words="Words after the number",
+               families={"Dials": "Circle", "Lines": "Line", "Pictures": "Horizon"}),
     "fr": dict(locale="fr-FR", wedding="1 jour avant 20 ans de mariage", late="20 ans de mariage, aujourd’hui !", last="avant l’été",
-               empty="Que voulez-vous compter ?", pin="Mettre sur l’accueil", settings="Réglages", date="Date de départ", words="Les mots après le nombre"),
+               empty="Que voulez-vous compter ?", pin="Mettre sur l’accueil", settings="Réglages", date="Date de départ", words="Les mots après le nombre",
+               families={"Cadrans": "Cercle", "Épures": "Épure", "Tableaux": "Horizon"}),
 }
 
 
@@ -42,23 +44,25 @@ def demo(lang):
         counter("wedding", "HALO", 3, "MILESTONE", tomorrow.replace(year=tomorrow.year - 20), ("of marriage", "de mariage")),
         counter("house", "MOSAIC", 1, "SINCE", ago(years=8, days=290), ("in this house", "dans cette maison"), writing="ROUNDED"),
         counter("christmas", "TIDE", 0, "UNTIL", date(2020, 12, 25), ("Christmas", "Noël"), yearly=True),
-        counter("smoking", "BEADS", 0, "SINCE", ago(days=212), ("without smoking", "sans fumer")),
-        counter("cat", "ECLIPSE", 0, "SINCE", ago(years=3, days=215), ("with Olive the cat", "avec Olive le chat"), writing="FULL"),
+        counter("smoking", "CIRCLE", 0, "SINCE", ago(days=212), ("without smoking", "sans fumer")),
+        counter("cat", "MOON", 3, "SINCE", ago(years=3, days=215), ("with Olive the cat", "avec Olive le chat"), writing="FULL"),
         counter("holidays", "HORIZON", 0, "UNTIL", today + timedelta(days=47), ("the holidays", "les vacances"), begun=ago(days=120)),
         counter("guitar", "BLOOM", 0, "SINCE", ago(years=1, days=340), ("of guitar", "de guitare"), writing="ROUNDED"),
-        counter("marathon", "DIAL", 3, "UNTIL", today + timedelta(days=12), ("the marathon", "le marathon"), begun=ago(days=48)),
-        counter("concert", "MATRIX", 0, "UNTIL", today + timedelta(days=26), ("the concert", "le concert"), begun=ago(days=40)),
-        counter("summer", "LINE", 1, "UNTIL", date(2020, 6, 21), ("summer", "l’été"), yearly=True),
+        counter("marathon", "RING", 0, "UNTIL", today + timedelta(days=12), ("the marathon", "le marathon"), begun=ago(days=48)),
+        counter("concert", "RADAR", 0, "UNTIL", today + timedelta(days=26), ("the concert", "le concert"), begun=ago(days=40)),
+        counter("summer", "ORBIT", 1, "UNTIL", date(2020, 6, 21), ("summer", "l’été"), yearly=True),
+        counter("running", "WAVE", 2, "MILESTONE", ago(days=959), ("of running", "de course à pied"), step="DAYS_1000"),
     ]
 
 
 # The home screen has 4 × 5 cells. For each widget: its page, its column, its row, its width and its height.
 PLACES = {
     "holidays": (1, 0, 0, 4, 2),
-    "wedding": (1, 0, 2, 2, 2), "house": (1, 2, 2, 2, 2),
+    "wedding": (1, 0, 2, 2, 2), "smoking": (1, 2, 2, 2, 2),
     "christmas": (1, 0, 4, 2, 1), "marathon": (1, 2, 4, 1, 1), "guitar": (1, 3, 4, 1, 1),
-    "smoking": (2, 0, 0, 2, 2), "cat": (2, 2, 0, 2, 2),
+    "house": (2, 0, 0, 2, 2), "cat": (2, 2, 0, 2, 2),
     "concert": (2, 0, 2, 2, 2), "summer": (2, 2, 2, 2, 2),
+    "running": (2, 0, 4, 4, 1),
 }
 
 
@@ -162,8 +166,8 @@ def write(path, text):
 
 def start(counter=None):
     shell(f"am start -W -n {APP}/.MainActivity --activity-clear-task" + (f" --es counter {counter}" if counter else ""))
-    # On an empty spot at the top: after a touch, no button has the grey of the one that a keyboard would press.
-    tap((540, 190))
+    # On the status bar, where the app has nothing: after a touch, no button has the grey of the one that a keyboard would press.
+    tap((400, 20))
 
 
 def home():
@@ -326,6 +330,11 @@ def corners(lang):
     tap(wait(texts["words"]))
     time.sleep(2)
     look("keyboard")
+    start("wedding")
+    for family, style in texts["families"].items():
+        tap(wait(family))
+        wait(style)
+        look(f"family-{family}")
     start()
     tap(wait(texts["settings"]))
     look("settings")
@@ -350,6 +359,16 @@ def corners(lang):
         finally:
             shell(off)
             time.sleep(2)
+    # The three families must stay in sight on a narrow phone with big letters.
+    shell("wm size 945x2100; settings put system font_scale 1.3")
+    time.sleep(5)
+    try:
+        start("wedding")
+        wait_text(texts["wedding"])
+        look("editor-narrow")
+    finally:
+        shell("wm size reset; settings put system font_scale 1.0")
+        time.sleep(5)
 
 
 def sideways(lang):
