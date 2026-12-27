@@ -44,7 +44,7 @@ data class Counter(
     /** Only for [Kind.MILESTONE]. */
     val step: Step = Step.YEAR,
     val writing: Writing = Writing.DAYS,
-    /** Only for [Kind.UNTIL]: the day when the wait began, for the styles that show how much of it is over. */
+    /** Only for [Kind.UNTIL]: the day when the wait began, for the pictures, which show how much of it is over. */
     val from: Long = day,
     val style: Style = Style.HORIZON,
     /** The number of the set of colours, among those of the style. */
@@ -52,17 +52,25 @@ data class Counter(
 ) {
     val date: LocalDate get() = LocalDate.ofEpochDay(day)
 
-    /** Counts to or from another day. The wait begins today. */
-    fun on(day: LocalDate, today: LocalDate) = copy(day = day.toEpochDay(), from = today.toEpochDay())
+    /** Counts to or from another day. */
+    fun on(day: LocalDate, today: LocalDate) = copy(day = day.toEpochDay(), from = begun(day, today).toEpochDay())
 }
+
+/**
+ * When a wait that is written down [today] is taken to have begun. A quarter of it is already over, and it lasts at least a month:
+ * each style shows at once what it does, and a day that is near looks near.
+ */
+private fun begun(day: LocalDate, today: LocalDate): LocalDate =
+    minOf(day.minusDays(30), today.minusDays(ChronoUnit.DAYS.between(today, day) / 3))
 
 /** A new counter, with a date that already gives something to look at. Each one takes the next style, so that no two are alike. */
 fun newCounter(kind: Kind, today: LocalDate, others: Int): Counter {
     val january = today.withDayOfYear(1)
+    val day = if (kind == Kind.UNTIL) january.plusYears(1) else january
     return Counter(
         kind = kind,
-        day = (if (kind == Kind.UNTIL) january.plusYears(1) else january).toEpochDay(),
-        from = today.toEpochDay(),
+        day = day.toEpochDay(),
+        from = begun(day, today).toEpochDay(),
         style = Style.entries[others % Style.entries.size],
         colors = others % SETS,
     )

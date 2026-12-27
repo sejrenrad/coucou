@@ -61,7 +61,9 @@ class SetupActivity : ComponentActivity() {
             CoucouTheme {
                 App(LocalDate.now(), onChosen = { counter ->
                     store.show(widget, counter.id)
-                    CounterWidget.refreshAll(this)
+                    CounterWidget.refresh(this, widget)
+                    // The others can wait.
+                    thread { CounterWidget.refreshAll(applicationContext) }
                     setResult(Activity.RESULT_OK, result)
                     finish()
                 })

@@ -181,7 +181,8 @@ const plus = (d, months) => {
   return first;
 };
 const NAMES = { en: { d: ['day', 'days'], m: ['month', 'months'], y: ['year', 'years'] }, fr: { d: ['jour', 'jours'], m: ['mois', 'mois'], y: ['an', 'ans'] } };
-const amount = (n, unit) => `${n.toLocaleString(lang)}\u00A0${NAMES[lang][unit][(lang === 'fr' ? n < 2 : n === 1) ? 0 : 1]}`;
+// The typeface does not have the narrow space that French puts in large numbers.
+const amount = (n, unit) => `${n.toLocaleString(lang).replaceAll('\u202F', '\u00A0')}\u00A0${NAMES[lang][unit][(lang === 'fr' ? n < 2 : n === 1) ? 0 : 1]}`;
 const monthsBetween = (a, b) => { let n = (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth(); while (plus(a, n) > b) n--; return n; };
 const full = (a, b) => {
   const n = monthsBetween(a, b), parts = [[Math.floor(n / 12), 'y'], [n % 12, 'm'], [days(plus(a, n), b), 'd']].filter(p => p[0]).map(p => amount(...p));

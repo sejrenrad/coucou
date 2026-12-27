@@ -120,6 +120,15 @@ class ReadingTest {
         assertEquals(Progress(1f / 1826, 1826), of(fives, "2026-12-28"))
     }
 
+    @Test fun `a quarter of a new countdown is already over, and a near day looks near`() {
+        val today = d("2026-12-26")
+        fun on(day: String) = Counter(day = 0).on(d(day), today).progress(today)
+        assertEquals(Progress(.25f, 480), on("2027-12-21"))
+        assertEquals(Progress(.9f, 30), on("2026-12-29"))
+        assertEquals(Progress(1f, 30), on("2026-12-26"))
+        assertEquals(Progress(.8f, 30), newCounter(Kind.UNTIL, today, 0).progress(today))
+    }
+
     @Test fun `progress always goes from 0 to 1, and ends on the day`() {
         for (kind in Kind.entries) for (yearly in listOf(false, true)) for (i in 0L..1200L) {
             val today = d("2024-02-29").plusDays(i)
