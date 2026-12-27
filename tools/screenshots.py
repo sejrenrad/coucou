@@ -352,6 +352,27 @@ def corners(lang):
             time.sleep(2)
 
 
+def sideways(lang):
+    """On its side, a phone has little room: the calendar scrolls, and the keyboard must not change the style of the counter."""
+    fill(lang, demo(lang))
+    try:
+        # The places of the date and of the words on this screen: to look for them would put the phone back upright.
+        for name, at in (("calendar-side", (1740, 380)), ("keyboard-side", (1740, 570))):
+            start("wedding")
+            lying()
+            settled(8)
+            tap(at)
+            time.sleep(3)
+            look(name)
+        shell("input keyevent KEYCODE_BACK")
+        time.sleep(2)
+        look("keyboard-closed")
+        wait("Halo")
+    finally:
+        shell("settings put system user_rotation 0")
+        time.sleep(2)
+
+
 def cells(lang):
     """Small widgets, on a screen with very low cells, then with very narrow ones."""
     for name, change in (("low", "density 700"), ("narrow", "size 560x2400")):
@@ -406,7 +427,7 @@ if __name__ == "__main__":
     prepare(debug_apk)
     placed, failed = set(), []
     if part == "checks":
-        scenes = [(s, "fr") for s in (widgets, setup, language, corners, cells, midnight)] + [(shipped, "en")]
+        scenes = [(s, "fr") for s in (widgets, setup, language, corners, sideways, cells, midnight)] + [(shipped, "en")]
     else:
         scenes = [(s, part) for s in (empty, board, editor, widgets)]
     for scene, lang in scenes:

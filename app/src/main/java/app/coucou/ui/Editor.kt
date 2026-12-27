@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -24,12 +25,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
@@ -68,6 +71,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -147,14 +151,15 @@ fun Editor(
                     onSave()
                     if (CounterWidget.pin(context, counter)) onClose() else byHand = true
                 }
-                val tall = Modifier.heightIn(min = 54.dp)
+                val tall = Modifier.fillMaxHeight().heightIn(min = 54.dp)
+                val onHome: @Composable RowScope.() -> Unit = { Text(stringResource(R.string.pin), textAlign = TextAlign.Center) }
                 // A new counter is there to become a widget. The others most often already have theirs.
                 if (isNew) {
                     OutlinedButton(save, tall) { Text(stringResource(R.string.save)) }
-                    Button(pin, tall.weight(1f)) { Text(stringResource(R.string.pin)) }
+                    Button(pin, tall.weight(1f), content = onHome)
                 } else {
                     Button(save, tall) { Text(stringResource(R.string.save)) }
-                    OutlinedButton(pin, tall.weight(1f)) { Text(stringResource(R.string.pin)) }
+                    OutlinedButton(pin, tall.weight(1f), content = onHome)
                 }
             }
         }),
@@ -206,7 +211,9 @@ private fun Looks(counter: Counter, face: Face, small: Boolean, onChange: (Count
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             val width = minOf(maxHeight * (WIDTH / HEIGHT), maxWidth * .6f)
-            HorizontalPager(pager, Modifier.fillMaxSize(), PaddingValues(horizontal = (maxWidth - width) / 2)) { page ->
+            // When the keyboard opens on a phone on its side, there is no room left for a moment. Pages without any width
+            // would lose their place, and the style would change by itself.
+            if (width > 24.dp) HorizontalPager(pager, Modifier.fillMaxSize(), PaddingValues(horizontal = (maxWidth - width) / 2)) { page ->
                 val style = Style.entries[page]
                 val name = stringResource(style.label)
                 Picture(
@@ -318,7 +325,12 @@ private fun DateField(counter: Counter, today: LocalDate, onPick: (LocalDate) ->
                 }) { Text(stringResource(R.string.ok)) }
             },
             dismissButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.cancel)) } },
-        ) { DatePicker(state) }
+        ) {
+            // A phone on its side is not high enough for the whole calendar: it only keeps the days, and they scroll.
+            val scroll = Modifier.verticalScroll(rememberScrollState())
+            if (LocalConfiguration.current.screenHeightDp >= 560) DatePicker(state, modifier = scroll)
+            else DatePicker(state, modifier = scroll, title = null, headline = null, showModeToggle = false)
+        }
     }
 }
 

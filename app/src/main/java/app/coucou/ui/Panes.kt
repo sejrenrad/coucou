@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -78,7 +79,7 @@ private fun Sheet(
             verticalArrangement = Arrangement.spacedBy(14.dp), content = content,
         )
         if (bar != null) Row(
-            Modifier.fillMaxWidth().padding(20.dp, 10.dp, 20.dp, 12.dp),
+            Modifier.fillMaxWidth().padding(20.dp, 10.dp, 20.dp, 12.dp).height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(10.dp), content = bar,
         )
     }
