@@ -1,10 +1,11 @@
-"""Takes the screenshots of the README and the website, in the real app, on a running emulator.
+"""Takes the screenshots of the READMEs and the website, in the real app, on a running emulator.
 
-Usage: python3 tools/screenshots.py app-debug.apk   (writes screenshots/en/*.webp and screenshots/fr/*.webp)
+Usage: python3 tools/screenshots.py app-debug.apk en       writes screenshots/en/*.webp ("fr" does the same in French)
+       python3 tools/screenshots.py app-debug.apk checks   tries what those pictures do not show
 The APK must be a debug one: the demo counters are copied into its private folder, and it brings the wallpaper.
-It also checks that a widget asks for its counter when it comes from the list of the launcher, and that all of them change at midnight.
-screenshots-debug/ holds pictures that are not published: the app with big letters, in the dark, on its side…
-and what was on the screen when a step failed.
+The checks: a widget taken from the list of the launcher asks for its counter, the widgets follow the language of the app, and they
+all change at midnight. They also leave pictures to be looked at in screenshots-debug/ (big letters, dark theme, phone on its side…),
+next to what was on the screen when a step failed.
 """
 import io, json, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
@@ -204,7 +205,7 @@ def editor(lang):
 
 
 def widgets(lang):
-    """Places the widgets with the button of the app, once: in the next language, they only change their words."""
+    """Places the widgets with the button of the app."""
     counters = demo(lang)
     fill(lang, counters)
     start()
@@ -239,6 +240,15 @@ def setup(lang):
     turn()
     if TEXTS[lang]["wedding"] not in on_screen():
         raise RuntimeError(f"The last widget did not change: {on_screen()}")
+
+
+def language(lang):
+    """The widgets change their words with the language of the app."""
+    for other in ("en" if lang == "fr" else "fr", lang):
+        fill(other, demo(other))
+        start()
+        wait(TEXTS[other]["wedding"])
+        widgets_page(TEXTS[other]["wedding"])
 
 
 def midnight(lang):
@@ -336,9 +346,13 @@ def tidy():
 if __name__ == "__main__":
     for d in (OUT, DEBUG):
         d.mkdir(exist_ok=True)
-    prepare(sys.argv[1])
+    apk, part = sys.argv[1:]
+    prepare(apk)
     placed, failed = set(), []
-    scenes = [(s, lang) for lang in TEXTS for s in (empty, board, editor, widgets)] + [(s, "fr") for s in (setup, corners, cells, midnight)]
+    if part == "checks":
+        scenes = [(s, "fr") for s in (widgets, setup, language, corners, cells, midnight)]
+    else:
+        scenes = [(s, part) for s in (empty, board, editor, widgets)]
     for scene, lang in scenes:
         for attempt in (1, 2):
             try:

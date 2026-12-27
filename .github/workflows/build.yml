@@ -64,26 +64,23 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: debug, path: app/build/outputs/apk/debug/app-debug.apk, if-no-files-found: error, retention-days: 1 }
 
-  pictures:
-    name: Screenshots and website
-    needs: [test, build]
-    # Also when a test fails: the pictures help to understand why. Nothing is published then.
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
+  # Three emulators at the same time: one for each language, and one for all that the published pictures do not show.
+  screenshots:
+    name: Screenshots
+    needs: build
+    strategy: { fail-fast: false, matrix: { part: [en, fr, checks] } }
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with: { name: debug }
-      - uses: actions/download-artifact@v8
-        with: { name: pictures, path: app/build/pictures }
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin python3-pil > /dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil > /dev/null
       # The emulator is far too slow without hardware acceleration.
       - name: Allow KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      # The READMEs and the website show these pictures: they always match the current app.
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -91,17 +88,30 @@ jobs:
           target: google_apis
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: /usr/bin/python3 tools/screenshots.py app-debug.apk
+          script: /usr/bin/python3 tools/screenshots.py app-debug.apk ${{ matrix.part }}
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: screenshots, path: "screenshots\nscreenshots-debug" }
+        with: { name: "screenshots-${{ matrix.part }}", path: "screenshots\nscreenshots-debug" }
+
+  # The READMEs and the website show these pictures: they always match the current app.
+  site:
+    name: Put the website together
+    needs: [test, screenshots]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: pictures, path: app/build/pictures }
+      - uses: actions/download-artifact@v8
+        with: { pattern: "screenshots-??", merge-multiple: true }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin python3-pil > /dev/null
       - run: sh tools/site.sh
       - uses: actions/upload-pages-artifact@v5
         with: { path: _site }
 
   release:
     name: Release
-    needs: [test, build, pictures]
+    needs: [build, site]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.build.outputs.signed == 'yes'
     runs-on: ubuntu-latest
     permissions: { contents: write }
@@ -117,9 +127,9 @@ jobs:
 
   website:
     name: Website
-    needs: [test, pictures, release]
+    needs: [site, release]
     # Also goes online when there was nothing to release, but never after a failed test or release.
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.pictures.result == 'success' && needs.test.result == 'success' && needs.release.result != 'failure' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.site.result == 'success' && needs.release.result != 'failure' }}
     runs-on: ubuntu-latest
     permissions: { pages: write, id-token: write }
     environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
